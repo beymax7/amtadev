@@ -43,12 +43,12 @@ class CreateNewUser implements CreatesNewUsers
         $usuario = Usuario_Rol::create([
             'usuario' =>  $input['name'],
             'password' => Hash::make($input['password']),
-            'cargo' => 'Cargo 1',
+            'cargo' => null,
             'registro' => null,
             'estado' => true,
             'usuarios_id' => $user->id,
-            'roles_id' => 1,
-            'institucions_id' => 1,
+            'roles_id' => null,
+            'institucions_id' => null,
         ]);
 
 

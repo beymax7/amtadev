@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('usuario_rols', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('usuario');
-            $table->string('password');
-            $table->string('cargo');
+            $table->string('usuario')->nullable();
+            $table->string('password')->nullable();
+            $table->string('cargo')->nullable();
 
             $table->string('registro')->nullable();
             $table->boolean('estado')->default(false);
@@ -24,11 +24,11 @@ return new class extends Migration
             ->constrained()
             ->onDelete('cascade');
 
-            $table->foreignId('roles_id')
+            $table->foreignId('roles_id')->nullable()
             ->constrained()
             ->onDelete('cascade');
 
-            $table->foreignId('institucions_id')
+            $table->foreignId('institucions_id')->nullable()
             ->constrained()
             ->onDelete('cascade');
 
