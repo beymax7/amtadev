@@ -97,8 +97,8 @@ class Usuarios extends Component
         Usuario_Rol::create([
             'usuario' => $this->name,
             'password' => bcrypt($this->password),
-            'cargo' => 'Cargo 1',
-            'registro' => Auth::user()->nombre,
+            'cargo' => $this->cargo,
+            'registro' => Auth::user()->usuario,
             'estado' => true,
             'usuarios_id' => $usuario->id,
             'roles_id' => 1,
