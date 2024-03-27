@@ -5,6 +5,7 @@ namespace App\Livewire\TipoInstitucion;
 use App\Models\Tipos_institucions;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\Auth;
 
 class TipoInstitucion extends Component
 {
@@ -65,9 +66,13 @@ class TipoInstitucion extends Component
 
     public function save()
     {
-        Tipos_institucions::create(
-            $this->only('nombre', 'descripcion', 'registro', 'estado')
-        );
+        Tipos_institucions::create([
+            'nombre' => $this->nombre,
+            'descripcion' => $this->descripcion,
+            'registro' => Auth::user()->usuario,
+            'estado' => $this->estado,
+
+        ]);
         $this->reset(['nombre', 'descripcion', 'registro', 'estado', 'openCrear']);
         $this->instituciones = Tipos_institucions::all();
     }
