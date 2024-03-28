@@ -34,4 +34,16 @@ Route::middleware([
     Route::get('/usuario', function () {
         return view('vista.usuario');
     })->name('usuario');
+
+    Route::get('/roles', function () {
+        return view('vista.roles');
+    })->name('roles');
+
+    Route::get('/usuarioroles', function () {
+        return view('vista.usuarioroles');
+    })->name('usuarioroles');
+
+    Route::get('/tipoinstitucion', function () {
+        return view('vista.tipoinstitucion');
+    })->name('tipoinstitucion');
 });

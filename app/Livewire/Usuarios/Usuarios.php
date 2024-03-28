@@ -97,12 +97,15 @@ class Usuarios extends Component
         Usuario_Rol::create([
             'usuario' => $this->name,
             'password' => bcrypt($this->password),
-            'cargo' => $this->cargo,
+            // cargo
+            'cargo' => null,
             'registro' => Auth::user()->usuario,
             'estado' => true,
             'usuarios_id' => $usuario->id,
-            'roles_id' => 1,
-            'institucions_id' => 1,
+            // rol
+            'roles_id' => null,
+            // intitucion
+            'institucions_id' => null,
         ]);
 
         // Crear un nuevo usuario con los datos del formulario

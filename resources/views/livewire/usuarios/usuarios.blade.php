@@ -189,6 +189,9 @@
                         wire:model="genero" />
                     <x-wire.input icon="briefcase" label="Ocupación" placeholder="Elija su ocupación"
                         wire:model="profesion" />
+
+                    <x-wire.input icon="briefcase" label="cargo" placeholder="Elija su cargo"
+                        wire:model="cargo" />
                 </div>
 
                 <div class="mt-4"></div> <!-- Agregamos un espacio entre los dos cards -->

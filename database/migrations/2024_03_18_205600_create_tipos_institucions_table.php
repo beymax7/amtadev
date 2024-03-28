@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nombre')->nullable();
             $table->string('descripcion')->nullable();
             $table->string('registro')->nullable();
-            $table->boolean('estado')->default(false);
+            $table->boolean('estado')->default(false)->nullable();
 
             $table->timestamps();
         });
