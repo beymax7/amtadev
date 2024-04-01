@@ -15,12 +15,12 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->date('consulta')->nullable();
             $table->boolean('repetida')->nullable();
-            $table->string('descripcion')->nullable()->nullable();
+            $table->text('descripcion')->nullable()->nullable();
             $table->string('tipo_consulta')->nullable();
-            $table->string('sintomas')->nullable();
-            $table->string('diagnostico')->nullable();
-            $table->string('tratamiento')->nullable();
-            $table->string('receta')->nullable();
+            $table->text('sintomas')->nullable();
+            $table->text('diagnostico')->nullable();
+            $table->text('tratamiento')->nullable();
+            $table->text('receta')->nullable();
             $table->boolean('estado')->nullable();
             $table->string('registrado')->nullable();
             

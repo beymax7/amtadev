@@ -55,11 +55,6 @@
                         Actions
                     </th>
 
-                    <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                    </th>
-
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
@@ -85,7 +80,12 @@
 
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">
-                                {{ $tipoMedic->estado }}
+                                @if ($tipoMedic->estado == 1)
+                                    <x-wire.badge flat positive label="Activo" />
+                                @else
+                                    <x-wire.badge flat negative label="Inactivo" />
+                                @endif
+
                             </div>
                         </td>
 
@@ -95,30 +95,19 @@
                             </div>
                         </td>
 
-                        <td class="px-6 py-4">
-                            {{-- <div class=" flex justify-between mb-4"
-                                wire:key="post-{{ $post->id }} text-sm text-gray-900">
-                                <div>
-                                    <x-button wire:click="edit( {{ $post->id }})">
-                                        Editar
-                                    </x-button>
-
-                                    <x-danger-button wire:click="destroy({{ $post->id }})">
-                                        Eliminar
-                                    </x-danger-button>
-                                </div>
-                            </div> --}}
-                        </td>
-
                         <td>
-                            <x-wire.dropdown wire:key="tipomedicamento-{{ $tipoMedic->id }}">
+
+                            <x-wire.dropdown align="right" wire:key="tipomedicamento-{{ $tipoMedic->id }}">
                                 <x-slot name="trigger">
                                     <x-wire.button outline sky label="Options" icon="chevron-down" />
                                 </x-slot>
 
-                                <x-wire.dropdown.item wire:click="edit( {{ $tipoMedic->id }})" label="Editar"/>
-                                <x-wire.dropdown.item wire:click="destroy({{ $tipoMedic->id }})" label="Eliminar" />
+                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $tipoMedic->id }})"
+                                    label="Editar" />
+                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $tipoMedic->id }})"
+                                    label="Eliminar" />
                             </x-wire.dropdown>
+
                         </td>
                     </tr>
                 @endforeach
@@ -132,81 +121,65 @@
     {{-- end table --}}
 
     {{-- modal para crear --}}
+
+    {{-- modal para crear --}}
     <form wire:submit="save">
         {{-- modal --}}
-        <x-dialog-modal wire:model="openCrear">
-            <x-slot name="title">
-                Tipo de Medicamento
-            </x-slot>
+        <x-wire.modal wire:model.defer="openCrear" max-width="xl" blur="sm">
+            <x-wire.card title="Crear Tipo de Medicamento">
+                <div class="grid grid-cols-1 gap-4">
+                    <x-wire.input class="w-full" icon="archive" label="Nombre del medicamento" placeholder="nombre"
+                        wire:model="nombre" />
+                    <x-wire.textarea icon="document-text" label="Descripción" placeholder="Escribe tus anotaciones"
+                        wire:model="descripcion" />
 
-            <x-slot name="content">
-
-                <div class="mb-4">
-                    <x-wire.input class="w-full" icon="archive" right-icon="pencil" label="Nombre del medicamento"
-                        placeholder="nombre" wire:model="nombre" />
+                    {{-- select para estado activo o inactivo --}}
+                    <x-wire.select icon="check" label="Estado" placeholder="Estado" wire:model.defer="estado">
+                        <x-wire.select.option label="activo" value="1" />
+                        <x-wire.select.option label="inactivo" value="0" />
+                    </x-wire.select>
                 </div>
 
-                <div class="mb-4">
-                    <x-wire.textarea label="Descripción" placeholder="Descripcion..." icon="document-text"
-                        right-icon="pencil" wire:model="descripcion" />
-                </div>
-
-            </x-slot>
-
-            <x-slot name="footer">
-                {{-- boton --}}
-                <div class="flex justify-end">
-                    <x-danger-button class="mr-1" wire:click="resetForm">
-                        Cancelar
-                    </x-danger-button>
-
-
-                    <x-button model:click="crear">
-                        Crear
-                    </x-button>
-                </div>
-            </x-slot>
-        </x-dialog-modal>
+                <x-slot name="footer">
+                    <div class="flex justify-end gap-x-4">
+                        <div>
+                            <x-wire.button flat label="Cancelar" wire:click="resetForm" />
+                            <x-wire.button primary type="submit" label="Guardar" />
+                        </div>
+                    </div>
+                </x-slot>
+            </x-wire.card>
+        </x-wire.modal>
     </form>
+
 
     {{-- modal para Editar --}}
     <form wire:submit="update">
         {{-- modal --}}
-        <x-dialog-modal wire:model="openEditar">
-            <x-slot name="title">
-                Editar Tipo de Medicamento
-            </x-slot>
+        <x-wire.modal wire:model.defer="openEditar" max-width="xl" blur="sm">
+            <x-wire.card title="Editar Tipo de Medicamento">
+                <div class="grid grid-cols-1 gap-4">
+                    <x-wire.input class="w-full" icon="archive" label="Nombre del medicamento" placeholder="nombre"
+                        wire:model="medEdit.nombre" />
+                    <x-wire.textarea icon="document-text" label="Descripción" placeholder="Escribe tus anotaciones"
+                        wire:model="medEdit.descripcion" />
 
-            <x-slot name="content">
-
-                <div class="mb-4">
-                    <x-wire.input class="w-full" icon="archive" right-icon="pencil" label="Nombre del medicamento"
-                        placeholder="nombre" wire:model="medEdit.nombre" />
+                    {{-- select para estado activo o inactivo --}}
+                    <x-wire.select label="Estado" placeholder="Seleccione el Estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
+                        wire:model="medEdit.estado" />
                 </div>
 
-                <div class="mb-4">
-                    <x-wire.textarea label="Descripción" placeholder="Descripcion..." icon="document-text"
-                        right-icon="pencil" wire:model="medEdit.descripcion" />
-                </div>
-
-            </x-slot>
-
-            <x-slot name="footer">
-                {{-- boton --}}
-                <div class="flex justify-end">
-                    <x-danger-button class="mr-1" wire:click="$set('openEditar', false)">
-                        Cancelar
-                    </x-danger-button>
-
-
-                    <x-button model:click="actulizar">
-                        Actualizar
-                    </x-button>
-                </div>
-            </x-slot>
-        </x-dialog-modal>
+                <x-slot name="footer">
+                    <div class="flex justify-end gap-x-4">
+                        <div>
+                            <x-wire.button flat label="Cancelar" wire:click="$set('openEditar', false)" />
+                            <x-wire.button primary type="submit" label="Guardar" />
+                        </div>
+                    </div>
+                </x-slot>
+            </x-wire.card>
+        </x-wire.modal>
     </form>
-
 
     {{-- paginacion --}}
     <div class="mb-4">

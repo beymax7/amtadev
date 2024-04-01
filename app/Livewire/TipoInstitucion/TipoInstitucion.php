@@ -24,19 +24,17 @@ class TipoInstitucion extends Component
     public $instituciones;
 
     // varialble para el modal crear
-    public $nombre, $descripcion, $estado, $registro, $openCrear = false, $openEditar = false;
+    public $nombre, $descripcion, $estado, $openCrear = false, $openEditar = false;
 
     public $instEdit = [
         'nombre' => '',
         'descripcion' => '',
-        'registro' => '',
         'estado' => '',
     ];
 
     public $instEditId = [
         'nombre' => '',
         'descripcion' => '',
-        'registro' => '',
         'estado' => '',
     ];
     public function order($sort)
@@ -56,7 +54,7 @@ class TipoInstitucion extends Component
 
     public function resetForm()
     {
-        $this->reset(['nombre', 'descripcion', 'estado', 'registro', 'openCrear']);
+        $this->reset(['nombre', 'descripcion', 'estado', 'openCrear']);
     }
 
     public function mount()
@@ -66,6 +64,12 @@ class TipoInstitucion extends Component
 
     public function save()
     {
+        $this->validate([
+            'nombre' => 'required|max:20',
+            'descripcion' => 'required|string|max:50',
+            'estado' => 'required|boolean',
+        ]);
+
         Tipos_institucions::create([
             'nombre' => $this->nombre,
             'descripcion' => $this->descripcion,
@@ -73,7 +77,7 @@ class TipoInstitucion extends Component
             'estado' => $this->estado,
 
         ]);
-        $this->reset(['nombre', 'descripcion', 'registro', 'estado', 'openCrear']);
+        $this->reset(['nombre', 'descripcion', 'estado', 'openCrear']);
         $this->instituciones = Tipos_institucions::all();
     }
 
@@ -87,7 +91,6 @@ class TipoInstitucion extends Component
         $insts = Tipos_institucions::find($instId);
         $this->instEdit['nombre'] = $insts->nombre;
         $this->instEdit['descripcion'] = $insts->descripcion;
-        $this->instEdit['registro'] = $insts->registro;
         $this->instEdit['estado'] = $insts->estado;
     }
 
@@ -98,7 +101,6 @@ class TipoInstitucion extends Component
             'nombre' => $this->instEdit['nombre'],
             'descripcion' => $this->instEdit['descripcion'],
             'estado' => $this->instEdit['estado'],
-            'registro' => $this->instEdit['registro'],
         ]);
 
         $this->reset(['instEditId', 'instEdit', 'openEditar']);

@@ -3,6 +3,7 @@
 namespace App\Livewire\Roles;
 
 use App\Models\Roles as ModelsRoles;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -18,22 +19,24 @@ class Roles extends Component
     public $roles;
 
 
-    public $nombre, $descripcion;
+    public $nombre, $descripcion, $estado;
     
     public $rolEdit = [
         'nombre' => '',
-        'descripcion' => ''
+        'descripcion' => '',
+        'estado' => '',
 
     ];
 
     public $rolEditId = [
         'nombre' =>'',
-        'descripcion' =>''
+        'descripcion' =>'',
+        'estado' =>'',
     ];
 
     public function resetForm()
     {
-        $this->reset(['nombre', 'descripcion', 'openCrear']);
+        $this->reset(['nombre', 'descripcion', 'estado', 'openCrear']);
     }
     public function order($sort)
     {
@@ -64,9 +67,10 @@ class Roles extends Component
     public function save()
     {
         ModelsRoles::create(
-            $this->only('nombre', 'descripcion')
+            $this->only(['nombre', 'descripcion', 'estado'])
+            + ['registro' => Auth::user()->usuario]
         );
-        $this->reset(['nombre', 'descripcion', 'openCrear']);
+        $this->reset(['nombre', 'descripcion', 'openCrear', 'estado']);
         $this->roles = ModelsRoles::all();
     }
 
@@ -80,6 +84,7 @@ class Roles extends Component
         $rol = ModelsRoles::find($rolId);
         $this->rolEdit['nombre'] = $rol->nombre;
         $this->rolEdit['descripcion'] = $rol->descripcion;
+        $this->rolEdit['estado'] = $rol->estado;
     }
 
     public function update()
@@ -88,6 +93,7 @@ class Roles extends Component
         $rol->update([
             'nombre' => $this->rolEdit['nombre'],
             'descripcion' => $this->rolEdit['descripcion'],
+            'estado' => $this->rolEdit['estado'],
         ]);
 
         $this->reset(['rolEditId', 'rolEdit', 'openEditar']);

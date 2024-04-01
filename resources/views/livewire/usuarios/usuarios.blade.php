@@ -3,7 +3,7 @@
     <div class="px-6 py-4 flex items-center justify-between">
         <x-input class="w-1/4 mr-2" placeholder="Buscar" wire:model.live="search" />
 
-        <x-wire.button wire:click="$set('openCrear', true)" info label="Añadir Usuario" icon="plus" class="ml-2" />
+        <x-wire.button wire:click="$set('openCrear', true)" info label="Añadir Roles" icon="plus" class="ml-2" />
     </div>
 
     {{-- table --}}
@@ -29,42 +29,31 @@
 
                     <th scope="col"
                         class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click = "order ('ap_paterno')">
+                        wire:click = "order ('descripcion')">
                         Paterno
                         {{-- icono de tabla --}}
                         <i class="fas fa-sort float-right mt-1"></i>
                     </th>
 
                     <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click = "order ('ap_materno')">
+                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Materno
                         {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
+                        {{-- <i class="fas fa-sort float-right mt-1"></i> --}}
                     </th>
 
                     <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click = "order ('ci')">
-                        CI
+                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Ci
                         {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
+                        {{-- <i class="fas fa-sort float-right mt-1"></i> --}}
                     </th>
 
                     <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click = "order ('nacimiento')">
-                        Nacimiento
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click = "order ('genero')">
+                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Genero
                         {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
+                        {{-- <i class="fas fa-sort float-right mt-1"></i> --}}
                     </th>
 
                     <th scope="col"
@@ -76,7 +65,7 @@
 
                     <th scope="col"
                         class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Cuenta de Usuario
+                        Registrado
                         {{-- icono de tabla --}}
                         {{-- <i class="fas fa-sort float-right mt-1"></i> --}}
                     </th>
@@ -123,19 +112,23 @@
 
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">
-                                {{ $usuario->nacimiento }}
+                                @if ($usuario->genero == 1)
+                                    <x-wire.badge squared label="Masculino" />
+                                @else
+                                    <x-wire.badge squared label="Femenino" />
+                                @endif
+
                             </div>
                         </td>
 
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">
-                                {{ $usuario->genero }}
-                            </div>
-                        </td>
+                                @if ($usuario->estado == 1)
+                                    <x-wire.badge flat positive label="Activo" />
+                                @else
+                                    <x-wire.badge flat negative label="Inactivo" />
+                                @endif
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $usuario->estado }}
                             </div>
                         </td>
 
@@ -146,13 +139,15 @@
                         </td>
 
                         <td>
-                            <x-wire.dropdown wire:key="usuario-{{ $usuario->id }}">
+                            <x-wire.dropdown align="right" wire:key="usuario-{{ $usuario->id }}">
                                 <x-slot name="trigger">
                                     <x-wire.button outline sky label="Options" icon="chevron-down" />
                                 </x-slot>
 
-                                <x-wire.dropdown.item wire:click="edit( {{ $usuario->id }})" label="Editar" />
-                                <x-wire.dropdown.item wire:click="destroy({{ $usuario->id }})" label="Eliminar" />
+                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $usuario->id }})"
+                                    label="Editar" />
+                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $usuario->id }})"
+                                    label="Eliminar" />
                             </x-wire.dropdown>
                         </td>
                     </tr>
@@ -167,9 +162,9 @@
     {{-- end table --}}
 
     {{-- modal para crear --}}
-    <form wire:submit.prevent="save">
+    <form wire:submit="save">
         {{-- modal --}}
-        <x-wire.modal wire:model.defer="openCrear">
+        <x-wire.modal wire:model.defer="openCrear" max-width="3xl" blur="sm">
             <x-wire.card title="Crear Usuario">
                 <div class="grid grid-cols-3 gap-4">
                     <x-wire.input icon="user" label="Nombres" placeholder="Nombres" wire:model="nombre" />
@@ -187,25 +182,35 @@
                         wire:model="celular" />
                     <x-wire.select label="Género" placeholder="Seleccione una opción" :options="['1' => 'Masculino', '2' => 'Femenino']"
                         wire:model="genero" />
+                    <x-wire.select label="Estado" placeholder="Selecione el estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
+                        wire:model="estado" />
                     <x-wire.input icon="briefcase" label="Ocupación" placeholder="Elija su ocupación"
                         wire:model="profesion" />
+                    <x-wire.input icon="briefcase" label="Cargo" placeholder="Elija su cargo" wire:model="cargo" />
 
-                    <x-wire.input icon="briefcase" label="cargo" placeholder="Elija su cargo"
-                        wire:model="cargo" />
+                    {{-- muestra institucion --}}
+                    <x-wire.select label="Institución" placeholder="Seleccione" :options="$inst->map(function ($institucion) {
+                        return ['name' => $institucion->nombre, 'id' => $institucion->id];
+                    })" option-label="name"
+                        option-value="id" wire:model.defer="institucions_id" />
+                    {{-- End muestra institucion --}}
+
+
+                    {{-- muestra roles --}}
+                    <x-wire.select label="Selecione Rol" placeholder="Selecione Rol" :options="$rols->map(function ($role) {
+                        return ['name' => $role->nombre, 'id' => $role->id];
+                    })"
+                        option-label="name" option-value="id" wire:model.defer="roles_id" />
+
+                    {{-- End muestra roles  --}}
+
+                    <x-wire.input icon="user" label="Nombres de Login" placeholder="Nombres" wire:model="name" />
+                    <x-wire.input icon="mail" label="Correo Electronico" placeholder="correo gmail"
+                        wire:model="email" />
+                    <x-wire.inputs.password icon="key" label="Contraseña" placeholder="Escriba su contraseña"
+                        wire:model="password" />
                 </div>
 
-                <div class="mt-4"></div> <!-- Agregamos un espacio entre los dos cards -->
-
-                <x-wire.card title="Registro de Usuario">
-                    <div class="grid grid-cols-3 gap-4">
-                        <x-wire.input icon="user" label="Nombres de Login" placeholder="Nombres"
-                            wire:model="name" />
-                        <x-wire.input icon="mail" label="Correo Electronico" placeholder="correo gmail"
-                            wire:model="email" />
-                        <x-wire.input icon="key" label="Contraseña" placeholder="escriba su contraseña"
-                            wire:model="password" />
-                    </div>
-                </x-wire.card>
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
@@ -216,13 +221,12 @@
                 </x-slot>
             </x-wire.card>
         </x-wire.modal>
-
     </form>
 
     {{-- modal para Editar --}}
     <form wire:submit.prevent="update">
         {{-- modal --}}
-        <x-wire.modal wire:model.defer="openEditar">
+        <x-wire.modal wire:model.defer="openEditar" max-width="3xl" blur="sm">
             <x-wire.card title="Editar Usuario">
                 <div class="grid grid-cols-3 gap-4">
                     <x-wire.input icon="user" label="Nombres" placeholder="Nombres"
@@ -241,9 +245,43 @@
                         wire:model="usuEdit.celular" />
                     <x-wire.select label="Género" placeholder="Seleccione una opción" :options="['1' => 'Masculino', '2' => 'Femenino']"
                         wire:model="usuEdit.genero" />
-
+                    <x-wire.select label="Estado" placeholder="Seleccione el estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
+                        wire:model="usuEdit.estado" />
                     <x-wire.input icon="briefcase" label="Ocupación" placeholder="Elija su ocupación"
                         wire:model="usuEdit.profesion" />
+                    <x-wire.input icon="briefcase" label="Cargo" placeholder="Elija su cargo"
+                        wire:model="usuEdit.cargo" />
+                    {{-- muestra roles --}}
+                    <div>
+                        <x-label>
+                            Selecione Rol
+                        </x-label>
+                        <x-select class="w-full" wire:model="usuEdit.roles_id">
+
+                            @foreach ($rols as $rol)
+                                <option value="{{ $rol->id }}">
+                                    {{ $rol->nombre }}
+                                </option>
+                            @endforeach
+                        </x-select>
+                    </div>
+                    {{-- End muestra roles  --}}
+
+                    {{-- muestra institucion --}}
+                    <div>
+                        <x-label>
+                            Institución
+                        </x-label>
+                        <x-select class="w-full" wire:model="usuEdit.institucions_id">
+
+                            @foreach ($inst as $ins)
+                                <option value="{{ $ins->id }}">
+                                    {{ $ins->nombre }}
+                                </option>
+                            @endforeach
+                        </x-select>
+                    </div>
+                    {{-- End muestra institucion  --}}
                 </div>
 
                 <div class="mt-4"></div> <!-- Agregamos un espacio entre los dos cards -->
@@ -254,7 +292,7 @@
                             wire:model="usuEdit.name" />
                         <x-wire.input icon="mail" label="Correo Electronico" placeholder="correo gmail"
                             wire:model="usuEdit.email" />
-                        <x-wire.input icon="key" label="Contraseña" placeholder="escriba su contraseña"
+                        <x-wire.inputs.password icon="key" label="Contraseña" placeholder="Escriba su contraseña"
                             wire:model="usuEdit.password" />
                     </div>
                 </x-wire.card>
@@ -262,7 +300,7 @@
                     <div class="flex justify-end gap-x-4">
                         <div>
                             <x-wire.button flat label="Cancelar" wire:click="$set('openEditar', false)" />
-                            <x-wire.button primary type="submit" label="Actualizar" />
+                            <x-wire.button primary type="submit" label="Guardar" />
                         </div>
                     </div>
                 </x-slot>
@@ -270,9 +308,4 @@
         </x-wire.modal>
 
     </form>
-
-    {{-- paginacion --}}
-    <div class="mb-4">
-        {{ $usuarios->links() }}
-    </div>
 </div>

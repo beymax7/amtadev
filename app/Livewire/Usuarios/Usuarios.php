@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Usuarios;
 
+use App\Models\Institucions;
+use App\Models\Roles;
 use App\Models\User;
 use App\Models\Usuario_Rol;
 use App\Models\Usuario;
@@ -32,7 +34,9 @@ class Usuarios extends Component
         'profesion' => '',
         'name' => '',
         'email' => '',
-        'password' => ''
+        'password' => '',
+        'estado' => '',
+        'cargo' => '',
     ];
     public $usuEditId = [
         'nombre' => '',
@@ -46,18 +50,21 @@ class Usuarios extends Component
         'profesion' => '',
         'name' => '',
         'email' => '',
-        'password' => ''
+        'password' => '',
+        'estado' => '',
+        'cargo' => '',
     ];
     public $user;
     public $nombre, $ap_paterno, $ap_materno, $ci, $complemento, $nacimiento, $celular,
-        $genero, $profesion, $name, $email, $password;
+        $genero, $profesion, $name, $email, $password, $registro, $estado, $cargo, $rols, $roles_id = '', $roles,
+        $inst, $institucions_id = '', $institucion_id;
 
     // para resetear la tabla al momento de crear
     public function resetForm()
     {
         $this->reset([
             'nombre', 'ap_paterno', 'openCrear', 'ap_materno', 'ci', 'complemento', 'nacimiento', 'celular',
-            'genero', 'profesion', 'name', 'email', 'password'
+            'genero', 'profesion', 'name', 'email', 'password', 'estado', 'cargo', 'roles_id', 'institucions_id'
         ]);
     }
     // para ordenar la tabla
@@ -80,6 +87,7 @@ class Usuarios extends Component
     {
         // Mapear el valor del género
         $generoInt = ($this->genero === 'Masculino') ? 1 : 2;
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 2;
 
         $usuario = Usuario::create([
             'nombre' => $this->nombre,
@@ -90,7 +98,9 @@ class Usuarios extends Component
             'nacimiento' => $this->nacimiento,
             'celular' => $this->celular,
             'genero' => $generoInt, // Usar el valor mapeado
-            'profesion' => $this->profesion
+            'estado' => $estadoInt, // El valor mapeado
+            'profesion' => $this->profesion,
+            'registro' => Auth::user()->usuario,
         ]);
 
 
@@ -98,26 +108,21 @@ class Usuarios extends Component
             'usuario' => $this->name,
             'password' => bcrypt($this->password),
             // cargo
-            'cargo' => null,
-            'registro' => Auth::user()->usuario,
-            'estado' => true,
+            'cargo' => $this->cargo,
+            'registro' => Auth::user()->usuario, //////
+            // 'estado' => true,
             'usuarios_id' => $usuario->id,
             // rol
-            'roles_id' => null,
+            'roles_id' => $this->roles_id,
             // intitucion
-            'institucions_id' => null,
+            'institucions_id' => $this->institucions_id,
         ]);
 
-        // Crear un nuevo usuario con los datos del formulario
-
-
-        // resetear paginacion
-        $this->resetPage();
         // Resetear los valores del formulario después de guardar
         $this->reset([
             'nombre', 'ap_paterno', 'ap_materno', 'ci', 'complemento',
             'nacimiento', 'celular', 'genero', 'profesion', 'openCrear',
-            'name', 'email', 'password'
+            'name', 'email', 'password', 'estado', 'cargo', 'roles_id', 'institucions_id'
         ]);
 
         // Actualizar la lista de usuarios después de guardar
@@ -134,34 +139,37 @@ class Usuarios extends Component
     {
         $this->openEditar = true;
 
+        // para update
+        $this->usuEditId = $usuId;
+
         // Obtener el usuario para editar
         $usuario = Usuario::find($usuId);
 
-        if ($usuario) {
-            // Asignar los valores del usuario a las propiedades de usuEdit
-            $this->usuEditId = $usuId;
-            $this->usuEdit['nombre'] = $usuario->nombre;
-            $this->usuEdit['ap_paterno'] = $usuario->ap_paterno;
-            $this->usuEdit['ap_materno'] = $usuario->ap_materno;
-            $this->usuEdit['ci'] = $usuario->ci;
-            $this->usuEdit['complemento'] = $usuario->complemento;
-            $this->usuEdit['nacimiento'] = $usuario->nacimiento;
-            $this->usuEdit['celular'] = $usuario->celular;
-            $this->usuEdit['genero'] = ($usuario->genero == 1) ? 'Masculino' : 'Femenino';
-            $this->usuEdit['profesion'] = $usuario->profesion;
+        $this->usuEdit['nombre'] = $usuario->nombre;
+        $this->usuEdit['ap_paterno'] = $usuario->ap_paterno;
+        $this->usuEdit['ap_materno'] = $usuario->ap_materno;
+        $this->usuEdit['ci'] = $usuario->ci;
+        $this->usuEdit['complemento'] = $usuario->complemento;
+        $this->usuEdit['nacimiento'] = $usuario->nacimiento;
+        $this->usuEdit['celular'] = $usuario->celular;
+        $this->usuEdit['genero'] = ($usuario->genero == 1) ? 'Masculino' : 'Femenino';
+        $this->usuEdit['estado'] = ($usuario->estado == 1) ? 'Activo' : 'Inactivo';
+        $this->usuEdit['profesion'] = $usuario->profesion;
 
-            // Obtener el usuario correspondiente al modelo User
-            $user = $usuario->user;
 
-            if ($user) {
-                // Asignar los valores del usuario del modelo User a las propiedades de usuEdit
-                $this->usuEdit['name'] = $user->name;
-                $this->usuEdit['email'] = $user->email;
-                // La contraseña no debería asignarse aquí por razones de seguridad
-                $this->usuEdit['password'] = $user->password;
-            }
+        // Obtener el registro de Usuario_Rol asociado al usuario
+        $usuarioRol = Usuario_Rol::where('usuarios_id', $usuId)->first();
+        if ($usuarioRol) {
+            // Asignar los valores a usuEdit, incluyendo roles_id
+            $this->usuEdit['name'] = $usuarioRol->usuario;
+            $this->usuEdit['password'] = substr($usuarioRol->password, 0, 7);
+            $this->usuEdit['cargo'] = $usuarioRol->cargo;
+            $this->usuEdit['roles_id'] = $usuarioRol->roles_id; // Asignar el valor de roles_id
+            $this->usuEdit['institucions_id'] = $usuarioRol->institucions_id; // Asignar el valor de roles_id
         }
     }
+
+
 
 
     public function update()
@@ -173,6 +181,7 @@ class Usuarios extends Component
         if ($usuario) {
             // Mapear el género de cadena a entero
             $generoInt = ($this->usuEdit['genero'] === 'Masculino') ? 1 : 2;
+            $estadoInt = ($this->usuEdit['estado'] === 'Activo') ? 1 : 2;
 
             // Actualizar los datos del usuario
             $usuario->update([
@@ -184,34 +193,28 @@ class Usuarios extends Component
                 'nacimiento' => $this->usuEdit['nacimiento'],
                 'celular' => $this->usuEdit['celular'],
                 'genero' => $generoInt,
+                'estado' => $estadoInt,
                 'profesion' => $this->usuEdit['profesion']
             ]);
 
-            // Verificar si el usuario tiene una relación con un registro de usuario
-            if ($usuario->user) {
-                // Obtener el usuario correspondiente en la tabla User
-                $user = $usuario->user;
-
-                // Actualizar los datos del usuario en la tabla User
-                $user->update([
-                    'name' => $this->usuEdit['name'],
-                    'email' => $this->usuEdit['email'],
-                ]);
-
-                // Actualizar la contraseña solo si se proporciona una nueva contraseña
-                if (!empty($this->usuEdit['password'])) {
-                    $user->update([
-                        'password' => bcrypt($this->usuEdit['password']),
-                    ]);
-                }
-            }
+            // Actualizar o crear el registro en Usuario_Rol
+            Usuario_Rol::updateOrCreate(
+                ['usuarios_id' => $this->usuEditId], // Condición de búsqueda
+                [ // Datos a actualizar o crear
+                    'usuario' => $this->usuEdit['name'],
+                    'password' => bcrypt($this->usuEdit['password']),
+                    'cargo' => $this->usuEdit['cargo'],
+                    'roles_id' => $this->usuEdit['roles_id'], // Asignar el valor de roles_id
+                    'institucions_id' => $this->usuEdit['institucions_id'] // Asignar el valor de roles_id
+                ]
+            );
 
             // Resetear los valores del formulario y la variable de control
             $this->reset(['usuEditId', 'usuEdit', 'openEditar']);
-            // Actualizar la lista de usuarios después de guardar
-            $this->user = Usuario::all();
         }
     }
+
+
 
 
     public function destroy($usuId)
@@ -231,6 +234,8 @@ class Usuarios extends Component
     public function mount()
     {
         $this->user = User::all();
+        $this->rols = Roles::all();
+        $this->inst = Institucions::all();
     }
 
     public function render()

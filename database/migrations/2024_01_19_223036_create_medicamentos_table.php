@@ -17,10 +17,10 @@ return new class extends Migration
             $table->date('fecha_ingreso')->nullable();
             $table->date('fecha_vencimiento')->nullable();
             $table->integer('cantidad_inicial')->nullable();
-            $table->integer('lote')->nullable();
-            $table->integer('fabricante')->nullable();
+            $table->string('lote')->nullable();
+            $table->string('fabricante')->nullable();
             $table->string('registro')->nullable();
-            $table->boolean('estado')->default(false);
+            $table->boolean('estado')->default(false)->nullable();
 
             $table->foreignId('tipo_medicamento_id')
                 ->constrained()

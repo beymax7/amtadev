@@ -54,11 +54,6 @@
                         Actions
                     </th>
 
-                    <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                    </th>
-
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
@@ -83,9 +78,15 @@
                         </td>
 
                         <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $rol->estado }}
-                            </div>
+
+                                <div class="text-sm text-gray-900">
+                                    @if ($rol->estado == 1)
+                                        <x-wire.badge flat positive label="Activo" />
+                                    @else
+                                        <x-wire.badge flat negative label="Inactivo" />
+                                    @endif
+                                </div>
+
                         </td>
 
                         <td class="px-6 py-4">
@@ -94,30 +95,16 @@
                             </div>
                         </td>
 
-                        <td class="px-6 py-4">
-                            {{-- <div class=" flex justify-between mb-4"
-                            wire:key="post-{{ $post->id }} text-sm text-gray-900">
-                            <div>
-                                <x-button wire:click="edit( {{ $post->id }})">
-                                    Editar
-                                </x-button>
-
-                                <x-danger-button wire:click="destroy({{ $post->id }})">
-                                    Eliminar
-                                </x-danger-button>
-                            </div>
-                        </div> --}}
-                        </td>
-
                         <td>
                             <x-wire.dropdown align="right" wire:key="rol-{{ $rol->id }}">
                                 <x-slot name="trigger">
                                     <x-wire.button outline sky label="Options" icon="chevron-down" />
                                 </x-slot>
 
-                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $rol->id }})" label="Editar" />
-                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $rol->id }})" label="Eliminar" />
-
+                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $rol->id }})"
+                                    label="Editar" />
+                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $rol->id }})"
+                                    label="Eliminar" />
                             </x-wire.dropdown>
                         </td>
                     </tr>
@@ -140,6 +127,12 @@
                     <x-wire.input icon="user" label="Nombres" placeholder="Nombres" wire:model="nombre" />
                     <x-wire.textarea icon="document-text" label="Descripción" placeholder="Escribe tus anotaciones"
                         wire:model="descripcion" />
+
+                    {{-- select para estado activo o inactivo --}}
+                    <x-wire.select icon="check" label="Estado" placeholder="Estado" wire:model.defer="estado">
+                        <x-wire.select.option label="activo" value="1" />
+                        <x-wire.select.option label="inactivo" value="0" />
+                    </x-wire.select>
                 </div>
 
                 <x-slot name="footer">
@@ -163,6 +156,10 @@
                     <x-wire.input icon="user" label="Nombres" placeholder="Nombres" wire:model="rolEdit.nombre" />
                     <x-wire.textarea label="Descripción" placeholder="Escribe tus anotaciones"
                         wire:model="rolEdit.descripcion" />
+                    <x-wire.select icon="check" label="Estado" placeholder="Estado" wire:model="rolEdit.estado">
+                        <x-wire.select.option label="activo" value="1" :selected="$rolEdit['estado'] == '1'" />
+                        <x-wire.select.option label="inactivo" value="0" :selected="$rolEdit['estado'] == '0'" />
+                    </x-wire.select>
                 </div>
 
                 <x-slot name="footer">

@@ -46,4 +46,12 @@ Route::middleware([
     Route::get('/tipoinstitucion', function () {
         return view('vista.tipoinstitucion');
     })->name('tipoinstitucion');
+
+    Route::get('/institucion', function () {
+        return view('vista.institucion');
+    })->name('institucion');
+
+    Route::get('/medicamento', function () {
+        return view('vista.medicamento');
+    })->name('medicamento');
 });

@@ -3,6 +3,7 @@
 namespace App\Livewire\TipoMedicamento;
 
 use App\Models\TipoMedicamento as ModelsTipoMedicamento;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -12,14 +13,15 @@ class TipoMedicamento extends Component
     // propiedades
     public $openCrear = false;
     public $openEditar = false;
-    public $nombre, $descripcion;
+    public $nombre, $descripcion, $estado;
     public $medicamento;
 
     // para editar
-    public $medEdit=[
-        'nombre' =>'',
-        'descripcion' =>''
-        
+    public $medEdit = [
+        'nombre' => '',
+        'descripcion' => '',
+        'estado' => ''
+
     ];
     public $tipoMed;
 
@@ -29,14 +31,15 @@ class TipoMedicamento extends Component
     public $direction = 'desc';
 
     public $medEditId = [
-        'nombre' =>'',
-        'descripcion' =>''
+        'nombre' => '',
+        'descripcion' => '',
+        'estado' => ''
     ];
 
     // para resetear la tabla al momento de crear
     public function resetForm()
     {
-        $this->reset(['nombre', 'descripcion', 'openCrear']);
+        $this->reset(['nombre', 'descripcion', 'estado', 'openCrear']);
     }
 
     public function mount()
@@ -46,16 +49,20 @@ class TipoMedicamento extends Component
 
     public function save()
     {
+        // Obtener el usuario autenticado
+        $user = Auth::user();
+
+        // Crear un nuevo registro en la tabla ModelsTipoMedicamento
         ModelsTipoMedicamento::create(
-            $this->only('nombre', 'descripcion')
+            $this->only('nombre', 'descripcion', 'estado') + ['registro' => $user->usuario]
         );
-        $this->reset(['nombre', 'descripcion', 'openCrear']);
+        $this->reset(['nombre', 'descripcion', 'openCrear', 'estado']);
         $this->tipoMed = ModelsTipoMedicamento::all();
     }
 
     public function edit($medId)
-    {   
-        $this->openEditar = true; 
+    {
+        $this->openEditar = true;
 
         // para update
         $this->medEditId = $medId;
@@ -63,14 +70,18 @@ class TipoMedicamento extends Component
         $med = ModelsTipoMedicamento::find($medId);
         $this->medEdit['nombre'] = $med->nombre;
         $this->medEdit['descripcion'] = $med->descripcion;
+        $this->medEdit['estado'] = ($med->estado == 1) ? 'Activo' : 'Inactivo';
     }
 
     public function update()
     {
+        $estadoInt = ($this->medEdit['estado'] === 'Activo') ? 1 : 2;
+
         $medic = ModelsTipoMedicamento::find($this->medEditId);
         $medic->update([
             'nombre' => $this->medEdit['nombre'],
             'descripcion' => $this->medEdit['descripcion'],
+            'estado' => $estadoInt,
         ]);
 
         $this->reset(['medEditId', 'medEdit', 'openEditar']);
@@ -101,7 +112,8 @@ class TipoMedicamento extends Component
     }
 
     // para resetear la paginacion
-    public function updatingSearch(){
+    public function updatingSearch()
+    {
         $this->resetPage();
     }
 

@@ -54,11 +54,6 @@
                         Actions
                     </th>
 
-                    <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                    </th>
-
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
@@ -90,23 +85,13 @@
 
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">
-                                {{ $inst->estado }}
-                            </div>
-                        </td>
+                                @if ($inst->estado == 1)
+                                    <x-wire.badge flat positive label="Activo" />
+                                @else
+                                    <x-wire.badge flat negative label="Inactivo" />
+                                @endif
 
-                        <td class="px-6 py-4">
-                            {{-- <div class=" flex justify-between mb-4"
-                            wire:key="post-{{ $post->id }} text-sm text-gray-900">
-                            <div>
-                                <x-button wire:click="edit( {{ $post->id }})">
-                                    Editar
-                                </x-button>
-
-                                <x-danger-button wire:click="destroy({{ $post->id }})">
-                                    Eliminar
-                                </x-danger-button>
                             </div>
-                        </div> --}}
                         </td>
 
                         <td>
@@ -141,10 +126,15 @@
             <x-wire.card title="Crear Tipo de Institución">
                 <div class="grid grid-cols-1 gap-4">
                     <x-wire.input icon="library" label="Nombres" placeholder="Nombres" wire:model="nombre" />
+                    <input-error for="nombre" />
                     <x-wire.textarea icon="document-text" label="Descripción" placeholder="Escribe tus descripción"
                         wire:model="descripcion" />
-                    <x-wire.input icon="check-circle" label="Registrado" placeholder="" wire:model="registro" />
-                    <x-wire.input icon="check" label="Estado" placeholder="" wire:model="estado" />
+                    <input-error for="descripcion" />
+                    {{-- select para estado activo o inactivo --}}
+                    <x-wire.select icon="check" label="Select Status" placeholder="Estado" wire:model.defer="estado">
+                        <x-wire.select.option label="activo" value="1" />
+                        <x-wire.select.option label="inactivo" value="0" />
+                    </x-wire.select>
                 </div>
 
                 <x-slot name="footer">
@@ -168,8 +158,15 @@
                     <x-wire.input icon="library" label="Nombres" placeholder="Nombres" wire:model="instEdit.nombre" />
                     <x-wire.textarea icon="document-text" label="Descripción" placeholder="Escribe tus descripción"
                         wire:model="instEdit.descripcion" />
-                    <x-wire.input icon="check-circle" label="Registrado" placeholder="" wire:model="instEdit.registro" />
-                    <x-wire.input icon="check" label="Estado" placeholder="" wire:model="instEdit.estado" />
+                    {{-- select para estado activo o inactivo --}}
+                    {{-- <x-wire.input icon="check" label="Estado" placeholder="" wire:model="instEdit.estado" /> --}}
+
+                    <x-wire.select icon="check" label="Estado" placeholder="Estado" wire:model="instEdit.estado">
+                        <x-wire.select.option label="activo" value="1" :selected="$instEdit['estado'] == '1'" />
+                        <x-wire.select.option label="inactivo" value="0" :selected="$instEdit['estado'] == '0'" />
+                    </x-wire.select>
+
+
                 </div>
 
                 <x-slot name="footer">
@@ -184,9 +181,9 @@
         </x-wire.modal>
     </form>
 
-        {{-- paginacion --}}
-        <div class="mb-4">
-            {{ $tipoinst->links() }}
-        </div>
+    {{-- paginacion --}}
+    <div class="mb-4">
+        {{ $tipoinst->links() }}
+    </div>
 
 </div>
