@@ -173,14 +173,17 @@
                     <x-wire.input icon="archive" label="Lote" placeholder="introdusca" wire:model="lote" />
                     <x-wire.input icon="folder-add" label="Fabricante" placeholder="fabricante"
                         wire:model="fabricante" />
-                    <x-wire.select icon="check-circle" label="Estado" placeholder="Estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
-                        wire:model="estado" />
+                    {{-- select para estado activo o inactivo --}}
+                    <x-wire.select icon="check-circle" label="Estado" placeholder="Estado" wire:model.defer="estado">
+                        <x-wire.select.option label="activo" value="1" />
+                        <x-wire.select.option label="inactivo" value="0" />
+                    </x-wire.select>
 
                     {{-- muestra tipo medicamento --}}
                     <x-wire.select label="Tipo Medicamento" placeholder="Seleccione" :options="$tipomeds->map(function ($tipomeds) {
                         return ['name' => $tipomeds->nombre, 'id' => $tipomeds->id];
-                    })"
-                        option-label="name" option-value="id" wire:model.defer="tipo_medicamento_id" />
+                    })" option-label="name" option-value="id" wire:model.defer="tipo_medicamento_id" />
+                    
                     {{-- End muestra tipo medicamento --}}
 
                     <x-wire.select label="Usuario" placeholder="Seleccione" :options="$usuario->map(function ($usuario) {

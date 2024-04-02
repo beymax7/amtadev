@@ -39,7 +39,14 @@ class TipoMedicamento extends Component
     // para resetear la tabla al momento de crear
     public function resetForm()
     {
+        $this->resetValidation();
         $this->reset(['nombre', 'descripcion', 'estado', 'openCrear']);
+    }
+
+    public function resetMoldal()
+    {
+        $this->resetValidation();
+        $this->reset(['openEditar']);
     }
 
     public function mount()
@@ -49,6 +56,19 @@ class TipoMedicamento extends Component
 
     public function save()
     {
+        $this->validate([
+            'nombre' => 'required|string|max:100',
+            'descripcion' => 'required|string|max:250',
+            'estado' => 'required|boolean',
+        ], [
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.max' => 'El nombre no debe tener más de 100 caracteres.',
+            'descripcion.required' => 'La descripción es obligatoria.',
+            'descripcion.max' => 'La descripción no debe tener más de 250 caracteres.',
+            'estado.required' => 'El estado es obligatorio.',
+            'estado.boolean' => 'El estado debe ser un valor booleano (true o false).',
+        ]);
+
         // Obtener el usuario autenticado
         $user = Auth::user();
 
@@ -75,6 +95,21 @@ class TipoMedicamento extends Component
 
     public function update()
     {
+
+        $this->validate([
+            'medEdit.nombre' => 'required|string|max:100',
+            'medEdit.descripcion' => 'required|string|max:250',
+            'medEdit.estado' => 'required|boolean',
+        ], [
+            'medEdit.nombre.required' => 'El nombre es obligatorio.',
+            'medEdit.nombre.max' => 'El nombre no debe tener más de 100 caracteres.',
+            'medEdit.descripcion.required' => 'La descripción es obligatoria.',
+            'medEdit.descripcion.max' => 'La descripción no debe tener más de 250 caracteres.',
+            'medEdit.estado.required' => 'El estado es obligatorio.',
+            'medEdit.estado.boolean' => 'El estado debe ser un valor booleano (true o false).',
+        ]);
+
+
         $estadoInt = ($this->medEdit['estado'] === 'Activo') ? 1 : 2;
 
         $medic = ModelsTipoMedicamento::find($this->medEditId);

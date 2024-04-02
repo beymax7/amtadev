@@ -54,7 +54,14 @@ class TipoInstitucion extends Component
 
     public function resetForm()
     {
+        $this->resetValidation();
         $this->reset(['nombre', 'descripcion', 'estado', 'openCrear']);
+    }
+
+    public function resetMoldal()
+    {
+        $this->resetValidation();
+        $this->reset(['openEditar']);
     }
 
     public function mount()
@@ -65,16 +72,18 @@ class TipoInstitucion extends Component
     public function save()
     {
         $this->validate([
-            'nombre' => 'required|max:20',
-            'descripcion' => 'required|string|max:50',
+            'nombre' => 'required|max:100',
+            'descripcion' => 'required|string|max:250',
             'estado' => 'required|boolean',
-        ]);
+        ],);
+
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 2;
 
         Tipos_institucions::create([
             'nombre' => $this->nombre,
             'descripcion' => $this->descripcion,
             'registro' => Auth::user()->usuario,
-            'estado' => $this->estado,
+            'estado' => $estadoInt, // El valor mapeado
 
         ]);
         $this->reset(['nombre', 'descripcion', 'estado', 'openCrear']);
@@ -91,20 +100,34 @@ class TipoInstitucion extends Component
         $insts = Tipos_institucions::find($instId);
         $this->instEdit['nombre'] = $insts->nombre;
         $this->instEdit['descripcion'] = $insts->descripcion;
-        $this->instEdit['estado'] = $insts->estado;
+        $this->instEdit['estado'] = ($insts->estado == 1) ? 'Activo' : 'Inactivo';
     }
 
     public function update()
-    {
+    {   
+        $this->validate([
+            'instEdit.nombre' => 'required|max:100',
+            'instEdit.descripcion' => 'required|string|max:250',
+            'instEdit.estado' => 'required|in:Activo,Inactivo',
+        ], [
+            'instEdit.nombre.required' => 'Este campo nombre es obligatorio',
+            'instEdit.descripcion.required' => 'Este campo descripción es obligatorio',
+            'instEdit.estado.required' => 'Este campo estado es obligatorio',
+        ],);
+        
+
+        $estadoInt = ($this->instEdit['estado'] === 'Activo') ? 1 : 2;
+
         $inst = Tipos_institucions::find($this->instEditId);
         $inst->update([
             'nombre' => $this->instEdit['nombre'],
             'descripcion' => $this->instEdit['descripcion'],
-            'estado' => $this->instEdit['estado'],
+            'estado' => $estadoInt,
         ]);
 
         $this->reset(['instEditId', 'instEdit', 'openEditar']);
         $this->instituciones = Tipos_institucions::all();
+
     }
 
     public function destroy($instId)

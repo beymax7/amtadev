@@ -145,11 +145,11 @@
                     <x-wire.input icon="phone-missed-call" label="Télefono" placeholder="Número de referencia"
                         wire:model="telefono" />
                     {{-- select para estado activo o inactivo --}}
-                    <x-wire.select icon="check" label="Estado" placeholder="Selecione el estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
+                    <x-wire.select icon="check-circle" label="Estado" placeholder="Selecione el estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
                         wire:model="estado" />
 
                     {{-- muestra tipo de institución --}}
-                    <x-wire.select icon="check" label="Tipo de Institución" placeholder="Tipo de institución"
+                    <x-wire.select icon="check-circle" label="Tipo de Institución" placeholder="Tipo de institución"
                         wire:model="tipos_institucions_id">
                         @foreach ($tipo as $tip)
                             <x-wire.select.option :label="$tip->nombre" :value="$tip->id" />
@@ -207,7 +207,7 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" wire:click="$set('openEditar', false)" />
+                            <x-wire.button flat label="Cancelar" wire:click="resetMoldal" />
                             <x-wire.button primary type="submit" label="Guardar" />
                         </div>
                     </div>

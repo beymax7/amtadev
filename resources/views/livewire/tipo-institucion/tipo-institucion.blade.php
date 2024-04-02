@@ -131,10 +131,11 @@
                         wire:model="descripcion" />
                     <input-error for="descripcion" />
                     {{-- select para estado activo o inactivo --}}
-                    <x-wire.select icon="check" label="Select Status" placeholder="Estado" wire:model.defer="estado">
+                    <x-wire.select icon="check-circle" label="Selecione Estado" placeholder="Estado" wire:model.defer="estado">
                         <x-wire.select.option label="activo" value="1" />
                         <x-wire.select.option label="inactivo" value="0" />
                     </x-wire.select>
+                    <input-error for="estado" />
                 </div>
 
                 <x-slot name="footer">
@@ -160,19 +161,14 @@
                         wire:model="instEdit.descripcion" />
                     {{-- select para estado activo o inactivo --}}
                     {{-- <x-wire.input icon="check" label="Estado" placeholder="" wire:model="instEdit.estado" /> --}}
-
-                    <x-wire.select icon="check" label="Estado" placeholder="Estado" wire:model="instEdit.estado">
-                        <x-wire.select.option label="activo" value="1" :selected="$instEdit['estado'] == '1'" />
-                        <x-wire.select.option label="inactivo" value="0" :selected="$instEdit['estado'] == '0'" />
-                    </x-wire.select>
-
-
+                    <x-wire.select  label="Estado" placeholder="Seleccione el estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
+                        wire:model="instEdit.estado" />
                 </div>
 
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" wire:click="$set('openEditar', false)" />
+                            <x-wire.button flat label="Cancelar" wire:click="resetMoldal" />
                             <x-wire.button primary type="submit" label="Guardar" />
                         </div>
                     </div>

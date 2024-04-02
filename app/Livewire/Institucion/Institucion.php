@@ -9,7 +9,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 class Institucion extends Component
-{   
+{
     use WithPagination;
 
     public $openCrear = false, $openEditar = false;
@@ -53,7 +53,13 @@ class Institucion extends Component
 
     public function resetForm()
     {
+        $this->resetValidation();
         $this->reset(['nombre', 'direccion', 'telefono', 'estado', 'openCrear', 'tipos_institucions_id']);
+    }
+    public function resetMoldal()
+    {
+        $this->resetValidation();
+        $this->reset(['openEditar']);
     }
 
     public function mount()
@@ -64,6 +70,27 @@ class Institucion extends Component
 
     public function save()
     {
+
+        $this->validate([
+            'nombre' => 'required|max:100',
+            'direccion' => 'required|string|max:250',
+            'telefono' => 'required|numeric|digits:8',
+            'estado' => 'required|in:Activo,Inactivo',
+            'tipos_institucions_id' => 'required|exists:tipos_institucions,id',
+        ], [
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.max' => 'El nombre no debe ser mayor de 100 caracteres.',
+            'direccion.required' => 'La dirección es obligatoria.',
+            'direccion.max' => 'La dirección no debe ser mayor de 250 caracteres.',
+            'telefono.required' => 'El teléfono es obligatorio.',
+            'telefono.max' => 'El teléfono no debe ser mayor de 8 caracteres.',
+            'estado.required' => 'El estado es obligatorio.',
+            'estado.in' => 'El estado debe ser "Activo" o "Inactivo".',
+            'tipos_institucions_id.required' => 'El tipo de institución es obligatorio.',
+            'tipos_institucions_id.exists' => 'El tipo de institución seleccionado no es válido.',
+        ]);
+
+
         $estadoInt = ($this->estado === 'Activo') ? 1 : 2;
 
         Institucions::create(
@@ -104,27 +131,45 @@ class Institucion extends Component
 
     public function update()
     {
+        $this->validate([
+            'instEdit.nombre' => 'required|string|max:100',
+            'instEdit.direccion' => 'required|string|max:250',
+            'instEdit.telefono' => 'required|numeric|max:99999999', // Acepta solo números y máximo 8 dígitos
+            'instEdit.estado' => 'required|in:Activo,Inactivo',
+            'instEdit.tipos_institucions_id' => 'required|exists:tipos_institucions,id',
+        ], [
+            'instEdit.nombre.required' => 'El nombre es obligatorio.',
+            'instEdit.nombre.max' => 'El nombre no debe tener más de 100 caracteres.',
+            'instEdit.direccion.required' => 'La dirección es obligatoria.',
+            'instEdit.direccion.max' => 'La dirección no debe tener más de 250 caracteres.',
+            'instEdit.telefono.required' => 'El teléfono es obligatorio.',
+            'instEdit.telefono.numeric' => 'El teléfono debe ser un valor numérico.',
+            'instEdit.telefono.max' => 'El teléfono debe tener como máximo 8 dígitos.',
+            'instEdit.estado.required' => 'El estado es obligatorio.',
+            'instEdit.estado.in' => 'El estado debe ser "Activo" o "Inactivo".',
+            'instEdit.tipos_institucions_id.required' => 'El tipo de institución es obligatorio.',
+            'instEdit.tipos_institucions_id.exists' => 'El tipo de institución seleccionado no es válido.',
+        ]);
+
+
         // Buscar la institución por su ID
         $institucion = Institucions::find($this->instEditId);
 
-        // Verificar si la institución existe
-        if ($institucion) {
-            // Mapear el estado de cadena a entero
-            $estadoInt = ($this->instEdit['estado'] === 'Activo') ? 1 : 2;
+        // Mapear el estado de cadena a entero
+        $estadoInt = ($this->instEdit['estado'] === 'Activo') ? 1 : 2;
 
-            // Actualizar los datos de la institución
-            $institucion->update([
-                'nombre' => $this->instEdit['nombre'],
-                'direccion' => $this->instEdit['direccion'],
-                'telefono' => $this->instEdit['telefono'],
-                'estado' => $estadoInt,
-                'tipos_institucions_id' => $this->instEdit['tipos_institucions_id'],
-                // Otros campos que desees actualizar
-            ]);
+        // Actualizar los datos de la institución
+        $institucion->update([
+            'nombre' => $this->instEdit['nombre'],
+            'direccion' => $this->instEdit['direccion'],
+            'telefono' => $this->instEdit['telefono'],
+            'estado' => $estadoInt,
+            'tipos_institucions_id' => $this->instEdit['tipos_institucions_id'],
+            // Otros campos que desees actualizar
+        ]);
 
-            // Resetear los valores del formulario y la variable de control
-            $this->reset(['instEditId', 'instEdit', 'openEditar']);
-        }
+        // Resetear los valores del formulario y la variable de control
+        $this->reset(['instEditId', 'instEdit', 'openEditar']);
     }
 
     public function destroy($instId)

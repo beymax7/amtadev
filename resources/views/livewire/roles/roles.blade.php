@@ -129,7 +129,7 @@
                         wire:model="descripcion" />
 
                     {{-- select para estado activo o inactivo --}}
-                    <x-wire.select icon="check" label="Estado" placeholder="Estado" wire:model.defer="estado">
+                    <x-wire.select icon="check-circle" label="Estado" placeholder="Estado" wire:model.defer="estado">
                         <x-wire.select.option label="activo" value="1" />
                         <x-wire.select.option label="inactivo" value="0" />
                     </x-wire.select>
@@ -156,16 +156,14 @@
                     <x-wire.input icon="user" label="Nombres" placeholder="Nombres" wire:model="rolEdit.nombre" />
                     <x-wire.textarea label="Descripción" placeholder="Escribe tus anotaciones"
                         wire:model="rolEdit.descripcion" />
-                    <x-wire.select icon="check" label="Estado" placeholder="Estado" wire:model="rolEdit.estado">
-                        <x-wire.select.option label="activo" value="1" :selected="$rolEdit['estado'] == '1'" />
-                        <x-wire.select.option label="inactivo" value="0" :selected="$rolEdit['estado'] == '0'" />
-                    </x-wire.select>
+                    <x-wire.select icon="check-circle" label="Estado" placeholder="Seleccione el estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
+                        wire:model="rolEdit.estado" />
                 </div>
 
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" wire:click="$set('openEditar', false)" />
+                            <x-wire.button flat label="Cancelar" wire:click="resetMoldal" />
                             <x-wire.button primary type="submit" label="Guardar" />
                         </div>
                     </div>

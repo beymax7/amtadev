@@ -54,4 +54,8 @@ Route::middleware([
     Route::get('/medicamento', function () {
         return view('vista.medicamento');
     })->name('medicamento');
+
+    Route::get('/paciente', function () {
+        return view('vista.paciente');
+    })->name('paciente');
 });

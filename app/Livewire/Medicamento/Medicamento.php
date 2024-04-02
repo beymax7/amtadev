@@ -36,6 +36,41 @@ class Medicamento extends Component
 
     public function save()
     {
+
+        $this->validate([
+            'nombre' => 'required|string|max:100',
+            'fecha_ingreso' => 'required|date|before_or_equal:today', // La fecha de ingreso debe ser menor o igual a la fecha actual
+            'fecha_vencimiento' => 'required|date|after_or_equal:fecha_ingreso', // La fecha de vencimiento debe ser mayor o igual a la fecha de ingreso
+            'cantidad_inicial' => 'required|integer|min:1',
+            'lote' => 'required|string|max:50',
+            'fabricante' => 'required|string|max:100',
+            'estado' => 'required|boolean',
+            'tipo_medicamento_id' => 'required|exists:tipo_medicamento,id',
+            'usuario_id' => 'required|exists:usuarios,id',
+        ], [
+            'nombre.required' => 'El nombre es obligatorio.',
+            'nombre.max' => 'El nombre no debe tener más de 100 caracteres.',
+            'fecha_ingreso.required' => 'La fecha de ingreso es obligatoria.',
+            'fecha_ingreso.date' => 'La fecha de ingreso debe ser una fecha válida.',
+            'fecha_ingreso.before_or_equal' => 'La fecha de ingreso no puede ser posterior a la fecha actual.',
+            'fecha_vencimiento.required' => 'La fecha de vencimiento es obligatoria.',
+            'fecha_vencimiento.date' => 'La fecha de vencimiento debe ser una fecha válida.',
+            'fecha_vencimiento.after_or_equal' => 'La fecha de vencimiento debe ser posterior o igual a la fecha de ingreso.',
+            'cantidad_inicial.required' => 'La cantidad inicial es obligatoria.',
+            'cantidad_inicial.integer' => 'La cantidad inicial debe ser un número entero.',
+            'cantidad_inicial.min' => 'La cantidad inicial debe ser al menos 1.',
+            'lote.required' => 'El número de lote es obligatorio.',
+            'lote.max' => 'El número de lote no debe tener más de 50 caracteres.',
+            'fabricante.required' => 'El fabricante es obligatorio.',
+            'fabricante.max' => 'El fabricante no debe tener más de 100 caracteres.',
+            'estado.required' => 'El estado es obligatorio.',
+            'tipo_medicamento_id.required' => 'El tipo de medicamento es obligatorio.',
+            'tipo_medicamento_id.exists' => 'El tipo de medicamento seleccionado no es válido.',
+            'usuario_id.required' => 'El usuario es obligatorio.',
+            'usuario_id.exists' => 'El usuario seleccionado no es válido.',
+        ]);
+
+
         $estadoInt = ($this->estado === 'Activo') ? 1 : 2;
 
         ModelsMedicamento::create([
@@ -66,6 +101,8 @@ class Medicamento extends Component
     // para resetear la tabla al momento de crear
     public function resetForm()
     {
+        $this->resetValidation();
+
         $this->reset([
             'nombre', 'fecha_ingreso', 'fecha_vencimiento', 'cantidad_inicial',
             'lote', 'fabricante', 'estado', 'tipo_medicamento_id', 'usuario_id', 'openCrear'

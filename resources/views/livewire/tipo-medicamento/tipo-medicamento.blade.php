@@ -134,7 +134,7 @@
                         wire:model="descripcion" />
 
                     {{-- select para estado activo o inactivo --}}
-                    <x-wire.select icon="check" label="Estado" placeholder="Estado" wire:model.defer="estado">
+                    <x-wire.select icon="check-circle" label="Estado" placeholder="Estado" wire:model.defer="estado">
                         <x-wire.select.option label="activo" value="1" />
                         <x-wire.select.option label="inactivo" value="0" />
                     </x-wire.select>
@@ -165,14 +165,14 @@
                         wire:model="medEdit.descripcion" />
 
                     {{-- select para estado activo o inactivo --}}
-                    <x-wire.select label="Estado" placeholder="Seleccione el Estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
+                    <x-wire.select icon="check-circle" label="Estado" placeholder="Seleccione el Estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
                         wire:model="medEdit.estado" />
                 </div>
 
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" wire:click="$set('openEditar', false)" />
+                            <x-wire.button flat label="Cancelar" wire:click="resetMoldal" />
                             <x-wire.button primary type="submit" label="Guardar" />
                         </div>
                     </div>
