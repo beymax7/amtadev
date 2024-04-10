@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Enfermedad extends Model
 {
+    protected $table = 'enfermedades'; // Aquí especificas el nombre de la tabla correcto
     use HasFactory;
     protected $fillable = [
         'nombre',
@@ -16,7 +17,7 @@ class Enfermedad extends Model
         'nota',
         'estado',
     ];
-    public function usuarios(){
-        return $this->belongsToMany(Usuario::class);
+    public function consultas(){
+        return $this->belongsToMany(Consulta::class, 'consultas_enfermedades', 'con_id','enf_id');
     }
 }

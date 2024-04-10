@@ -58,4 +58,8 @@ Route::middleware([
     Route::get('/paciente', function () {
         return view('vista.paciente');
     })->name('paciente');
+
+    Route::get('/enfermedad', function () {
+        return view('vista.enfermedad');
+    })->name('enfermedad');
 });

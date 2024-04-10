@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Livewire\Enfermedad;
+
+use App\Models\Enfermedad as ModelsEnfermedad;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+
+class Enfermedad extends Component
+{
+    // para abrir el modal de creacion
+    public $openCrear = false;
+    public $openEditar = false;
+    // para la tabla order y buqueda
+    public $search;
+    public $sort = 'id';
+    public $direction = 'desc';
+
+    public $nombre, $descripcion, $open, $enfermedad;
+    public $enfEditId = '';
+
+    public function resetForm()
+    {
+        $this->resetValidation();
+        $this->reset(['nombre', 'descripcion', 'openCrear']);
+    }
+
+    public $enfEdit = [
+        'nombre' => '',
+        'descripcion' => '',
+    ];
+
+    public function resetFormEdit()
+    {
+        $this->resetValidation();
+        $this->reset(['openEditar']);
+    }
+
+    // para ordenar la tabla
+    public function order($sort)
+    {
+
+        if ($this->sort == $sort) {
+            if ($this->direction === 'desc') {
+                $this->direction = 'asc';
+            } else {
+                $this->direction = 'desc';
+            }
+        } else {
+            $this->sort = $sort;
+            $this->direction = 'desc';
+        }
+    }
+
+    public function save()
+    {
+
+        // Validaciones
+        $this->validate([
+            'nombre' => 'required|string|max:255', 
+            'descripcion' => 'required|string|max:255', 
+        ]);
+
+        $enfermedad = ModelsEnfermedad::create(
+            $this->only(
+                'nombre',
+                'descripcion',
+            ) + [
+                'estado' => 0,
+                'registro' => Auth::user()->usuario,
+            ]
+        );
+
+        $this->reset([
+            'nombre',
+            'descripcion',
+            'openCrear'
+        ]);
+
+        $this->enfermedad = ModelsEnfermedad::all();
+    }
+
+    public function edit($enfId)
+    {
+
+        $this->openEditar = true;
+
+        // para conocer el postId y aceder en el metodo update
+        $this->enfEditId = $enfId;
+        //remplaza los valore 
+        $enfer = ModelsEnfermedad::find($enfId);
+        $this->enfEdit['nombre'] = $enfer->nombre;
+        $this->enfEdit['descripcion'] = $enfer->descripcion;
+    }
+
+    public function update()
+    {
+            // Validaciones
+    $this->validate([
+        'enfEdit.nombre' => 'required|string|max:255', 
+        'enfEdit.descripcion' => 'required|string|max:255', 
+    ]);
+
+        $Enfermeda = ModelsEnfermedad::find($this->enfEditId);
+
+        $Enfermeda->update([
+            'nombre' => $this->enfEdit['nombre'], // Acceder a 'nombre' desde $this->enfEdit
+            'descripcion' => $this->enfEdit['descripcion'], // Acceder a 'descripcion' desde $this->enfEdit
+        ]);
+
+        $this->reset(['enfEditId', 'enfEdit', 'openEditar']);
+
+        $this->enfermedad = ModelsEnfermedad::all();
+    }
+
+
+    public function render()
+    {
+        $enfermedades = ModelsEnfermedad::where('nombre', 'like', '%' . $this->search . '%')
+            ->orderBy($this->sort, $this->direction)
+            ->paginate(5);
+        return view('livewire.enfermedad.enfermedad', compact('enfermedades'));
+    }
+}

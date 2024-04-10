@@ -12,9 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('consultas_enfermedades', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
             $table->unsignedBigInteger('con_id');
             $table->unsignedBigInteger('enf_id');
+            
             $table->timestamps();
 
             $table->foreign('con_id')
@@ -26,6 +27,14 @@ return new class extends Migration
                 ->references('id')
                 ->on('enfermedades')
                 ->onDelete('cascade');
+
+            // $table->foreignId('consulta_id')
+            // ->constrained()
+            // ->onDelete('cascade');
+
+            // $table->foreignId('enfermedad_id')
+            // ->constrained()
+            // ->onDelete('cascade');
         });
     }
 

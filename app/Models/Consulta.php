@@ -12,7 +12,7 @@ class Consulta extends Model
     protected $fillable = [
         'consulta',
         'repetida',
-        'description',
+        'descripcion',
         'tipo_consulta',
         'sintomas',
         'diagnostico',
@@ -25,11 +25,11 @@ class Consulta extends Model
 
     public function usuario()
     {
-        return $this->belongsToMany(Usuario::class);
+        return $this->belongsTo(Usuario::class);
     }
 
     public function enfermedades()
     {
-        return $this->belongsToMany(Enfermedad::class);
+        return $this->belongsToMany(Enfermedad::class, 'consultas_enfermedades', 'con_id', 'enf_id');
     }
 }
