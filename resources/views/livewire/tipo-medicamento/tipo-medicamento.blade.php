@@ -97,7 +97,7 @@
 
                         <td>
 
-                            <x-wire.dropdown align="right" wire:key="tipomedicamento-{{ $tipoMedic->id }}">
+                            <x-wire.dropdown align="right" wire:key="tipomedicamento-{{ $tipoMedic->id }}" style="position: relative; z-index:50;">
                                 <x-slot name="trigger">
                                     <x-wire.button outline sky label="Options" icon="chevron-down" />
                                 </x-slot>

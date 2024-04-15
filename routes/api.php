@@ -17,3 +17,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+Route::get('/enf', function (Request $request) {
+
+    $search = $request->search;
+
+    return \App\Models\Enfermedad::where('nombre', 'like', "%{$search}%")->get();
+})->name('api.enfermedad.index');

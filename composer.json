@@ -12,7 +12,7 @@
         "laravel/sanctum": "^3.3",
         "laravel/tinker": "^2.8",
         "livewire/livewire": "^3.0",
-        "wireui/wireui": "^1.18"
+        "wireui/wireui": "^1.19"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.12",

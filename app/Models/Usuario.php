@@ -33,7 +33,7 @@ class Usuario extends Model
 
     public function usuarios_Roles()
     {
-        return $this->hasMany(Usuario_Rol::class);
+        return $this->hasMany(Usuario_Rol::class,'usuarios_id');
     }
 
     public function historiales_clinicos()

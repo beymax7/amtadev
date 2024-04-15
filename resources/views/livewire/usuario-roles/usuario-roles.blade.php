@@ -89,7 +89,7 @@
 
                         <td>
 
-                            <x-wire.dropdown>
+                            <x-wire.dropdown style="position: relative; z-index:50;">
                                 <x-wire.dropdown.header label="Opciones" wire:key="usuarioRol-{{ $rol->id }}">
                                     <x-wire.dropdown.item icon="cog" wire:click="edit( {{ $rol->id }})" label="Editar" />
                                     <x-wire.dropdown.item icon="user" wire:click="destroy({{ $rol->id }})" label="Eliminar" />

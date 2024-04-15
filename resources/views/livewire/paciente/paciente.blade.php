@@ -65,7 +65,7 @@
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
-                @foreach ($pacientes as $paciente)
+                @foreach ($paciente10 as $paciente)
                     <tr>
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">
@@ -103,7 +103,8 @@
                         </td>
 
                         <td>
-                            <x-wire.dropdown align="right" wire:key="paciente-{{ $paciente->id }}">
+                            <x-wire.dropdown align="right" wire:key="paciente-{{ $paciente->id }}"
+                                style="position: relative; z-index:50;">
                                 <x-slot name="trigger">
                                     <x-wire.button outline sky label="Options" icon="chevron-down" />
                                 </x-slot>
@@ -134,7 +135,9 @@
     <form wire:submit="save">
         {{-- modal --}}
         <x-wire.modal wire:model.defer="openCrear" max-width="3xl" blur="sm">
-            <x-wire.card title="DATOS PERSONALES DEL PACIENTE">
+            <x-wire.card title="">
+                <h1 class="text-3xl font-semibold text-gray-900 leading-tight text-center">DATOS PERSONALES DEL PACIENTE
+                </h1>
                 <div class="grid grid-cols-3 gap-4">
                     <x-wire.input icon="user" label="Nombres" placeholder="Ej. Abad" wire:model="nombre" required />
                     <x-wire.input icon="user" label="Apellido Paterno" placeholder="Ej. Flores"
@@ -146,7 +149,7 @@
                     <x-wire.select icon="identification" label="Expedido" placeholder="selecione" :options="['LP', 'CB', 'SC', 'BN', 'PD', 'OR', 'PT', 'CH', 'TJ']"
                         wire:model="complemento" required />
                     <x-wire.datetime-picker icon="cake" without-time label="Fecha de Nacimiento"
-                        placeholder="Fecha" wire:model="nacimiento" required />
+                        placeholder="dd/mm/aaaa" wire:model="nacimiento" required />
                     <x-wire.input icon="phone" label="Celular" placeholder="Ej. 78801384" wire:model="celular"
                         required />
                     <x-wire.select icon="check-circle" label="Género" placeholder="Masculino/Femenino"
@@ -160,8 +163,8 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" wire:click="resetForm" />
-                            <x-wire.button primary type="submit" label="Guardar" />
+                            <x-wire.button flat label="Cancelar" icon="x" wire:click="resetForm" />
+                            <x-wire.button primary type="submit" icon="save" label="Guardar" />
                         </div>
                     </div>
                 </x-slot>
@@ -173,7 +176,9 @@
     <form wire:submit="update">
         {{-- modal --}}
         <x-wire.modal wire:model.defer="openEditarPaciente" max-width="3xl" blur="sm">
-            <x-wire.card title="ACTULIZAR DATOS PERSONALES DEL PACIENTE">
+            <x-wire.card title="">
+                <h1 class="text-3xl font-semibold text-gray-900 leading-tight text-center ">ACTULIZAR DATOS DEL
+                    PACIENTE</h1>
                 <div class="grid grid-cols-3 gap-4">
                     <x-wire.input icon="user" label="Nombres" placeholder="Ej. Abad"
                         wire:model="pacienteEdit.nombre" />
@@ -198,8 +203,8 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" wire:click="resetFormEditPaciente" />
-                            <x-wire.button primary type="submit" label="Guardar" />
+                            <x-wire.button flat label="Cancelar"  icon="x"  wire:click="resetFormEditPaciente" />
+                            <x-wire.button primary type="submit"  icon="save" label="Guardar" />
                         </div>
                     </div>
                 </x-slot>
@@ -211,7 +216,7 @@
     <form wire:submit="saveDeceso">
         {{-- modal --}}
         <x-wire.modal wire:model.defer="openDeceso" max-width="3xl" blur="sm">
-            <x-wire.card title="FORMULARIO DE DECESO">
+            <x-wire.card>
                 <div class="grid grid-cols-3 gap-4">
                     {{-- buscador --}}
                     <x-wire.input class="w-1/4 mr-1" icon="search-circle" placeholder="BUSCAR ej. 98452311"
@@ -222,9 +227,8 @@
                 @if (!empty($search))
                     @foreach ($pacientes as $paciente1)
                         <x-wire.card>
-                            <div class="flex justify-center items-center h-full">
-                                <h2 class="text-2xl font-bold text-center">DATOS DEL PACIENTE</h2>
-                            </div>
+                            <h1 class="text-3xl font-semibold text-gray-900 leading-tight text-center ">DATOS DEL
+                                PACIENTE</h1>
 
                             <div class="grid grid-cols-3 gap-4">
                                 <x-wire.input icon="user" label="Nombres" placeholder="{{ $paciente1->nombre }}"
@@ -255,10 +259,7 @@
             @endif
             {{-- llenado de formulario de deceso --}}
             <x-wire.card>
-                <div class="flex justify-center items-center h-full">
-                    <h2 class="text-2xl font-bold text-center">FORMULARIO DE DECESO</h2>
-                </div>
-
+                <h1 class="text-3xl font-semibold text-gray-900 leading-tight text-center ">FORMULARIO DE DECESO</h1>
 
                 <div class="grid grid-cols-3 gap-4">
                     {{-- <x-wire.input icon="user" label="Nombres Prestador" placeholder="Ej. Sergio"
@@ -267,9 +268,9 @@
                         placeholder="Fecha" value="{{ now()->toDateString() }}" disabled />
 
                     {{-- llamar al usuario_id --}}
-                    
-                    <x-wire.select icon="identification" label="Carnet de Indetida"
-                        placeholder="CI Paciente" wire:model.defer="usuario_id">
+
+                    <x-wire.select icon="identification" label="Carnet de Indetida" placeholder="CI Paciente"
+                        wire:model.defer="usuario_id">
                         @foreach ($paciente10 as $us)
                             <x-wire.select.option label="{{ $us->ci }}" value="{{ $us->id }}" />
                         @endforeach
@@ -287,8 +288,8 @@
             <x-slot name="footer">
                 <div class="flex justify-end gap-x-4">
                     <div>
-                        <x-wire.button flat label="Cancelar" wire:click="resetFormDeceso" />
-                        <x-wire.button primary type="submit" label="Guardar" />
+                        <x-wire.button flat label="Cancelar"  icon="x" wire:click="resetFormDeceso" />
+                        <x-wire.button primary type="submit"  icon="save" label="Guardar" />
                     </div>
                 </div>
             </x-slot>
@@ -300,7 +301,7 @@
 <form wire:submit="saveConsulta">
     {{-- modal --}}
     <x-wire.modal wire:model.defer="openConsulta" max-width="3xl" blur="sm">
-        <x-wire.card title="FORMULARIO DE CONSULTA">
+        <x-wire.card>
             <div class="grid grid-cols-3 gap-4">
                 {{-- buscador --}}
                 <x-wire.input class="w-1/4 mr-1" icon="search-circle" placeholder="BUSCAR ej. 98452311"
@@ -311,9 +312,8 @@
             @if (!empty($search))
                 @foreach ($pacientes as $paciente1)
                     <x-wire.card>
-                        <div class="flex justify-center items-center h-full">
-                            <h2 class="text-2xl font-bold text-center">DATOS DEL PACIENTE</h2>
-                        </div>
+                        <h1 class="text-3xl font-semibold text-gray-900 leading-tight text-center ">DATOS DEL
+                            PACIENTE</h1>
 
                         <div class="grid grid-cols-3 gap-4">
                             <x-wire.input icon="user" label="Nombres" placeholder="{{ $paciente1->nombre }}"
@@ -346,9 +346,7 @@
         @endif
         {{-- llenado de formulario de Consulta --}}
         <x-wire.card>
-            <div class="flex justify-center items-center h-full">
-                <h2 class="text-2xl font-bold text-center">FORMULARIO DE CONSULTA</h2>
-            </div>
+            <h1 class="text-3xl font-semibold text-gray-900 leading-tight text-center ">FORMULARIO DE CONSULTA</h1>
             <div class="mt-4">
                 <x-wire.textarea icon="document-text" label="Descripción de la Consulta"
                     placeholder="Escriba el motivo" wire:model="descripcion" required />
@@ -379,14 +377,14 @@
                     wire:model.defer="tipo_consulta" />
 
                 {{-- llamar al usuario_id --}}
-                
-                    <x-wire.select icon="identification" label="Carnet de Indetida"
-                        placeholder="CI Paciente" wire:model.defer="usuario_id">
-                        @foreach ($paciente10 as $paciente)
-                            <x-wire.select.option label="{{ $paciente->ci }}" value="{{ $paciente->id }}" />
-                        @endforeach
-                    </x-wire.select>
-                
+
+                <x-wire.select icon="identification" label="Carnet de Indetida" placeholder="CI Paciente"
+                    wire:model.defer="usuario_id">
+                    @foreach ($paciente10 as $paciente)
+                        <x-wire.select.option label="{{ $paciente->ci }}" value="{{ $paciente->id }}" />
+                    @endforeach
+                </x-wire.select>
+
                 {{-- End llamar al usuario_id --}}
             </div>
 
@@ -396,7 +394,7 @@
         <div class="mt-4"></div> <!-- Agregamos un espacio entre los dos cards -->
 
         <x-wire.card>
-            <h2 class="text-2xl font-bold text-center">ENFERMEDADES</h2>
+            <h1 class="text-3xl font-semibold text-gray-900 leading-tight text-center ">ENFERMEDADES</h1>
             {{-- codigo bueno --}}
             <div>
 
@@ -427,19 +425,19 @@
                     <x-wire.button lime label="Enfermedades" wire:click="guardarEnfermedad" />
                 </form> --}}
                 {{-- muestra los enfermedades --}}
-                <div class="mb-4">
+                {{-- multi select par tagç --}}
 
-                    <ul>
-                        @foreach ($enfermedades as $enferedad)
-                            <li>
-                                <x-label>
-                                    <x-checkbox wire:model="selectEnfermedades" value="{{ $enferedad->id }}" />
-                                    {{ $enferedad->nombre }}
-                                </x-label>
-                            </li>
-                        @endforeach
-                    </ul>
+                {{-- mustra enfermedades --}}
+                <div class="mb">
+                    <x-wire.select
+                    wire:model="selectEnfermedades"
+                    name="selectEnfermedades[]"
+                    multiselect
+                    placeholder="selecione Enfermedades" 
+                    label="Enfermedades" 
+                    :async-data="route('api.enfermedad.index')" option-label="nombre" option-value="id" />
                 </div>
+                {{-- muestra enfermedades --}}
 
             </div>
             {{-- codigo bueno --}}
@@ -448,8 +446,8 @@
         <x-slot name="footer">
             <div class="flex justify-end gap-x-4">
                 <div>
-                    <x-wire.button flat label="Cancelar" wire:click="resetFormConsulta" />
-                    <x-wire.button primary type="submit" label="Guardar" />
+                    <x-wire.button flat label="Cancelar"  icon="x" wire:click="resetFormConsulta" />
+                    <x-wire.button primary type="submit"  icon="save" label="Guardar" />
                 </div>
             </div>
         </x-slot>

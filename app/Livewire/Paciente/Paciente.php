@@ -20,9 +20,10 @@ class Paciente extends Component
     {
         $this->resetPage();
     }
+    public $search = '';
+    public $buscar;
 
     // para la tabla order y buqueda
-    public $search;
     public $sort = 'id';
     public $direction = 'desc';
 
@@ -104,12 +105,12 @@ class Paciente extends Component
             'descripcion',
             'tipo_consulta',
             'sintomas',
-            'diagnostico' ,
-            'tratamiento' ,
+            'diagnostico',
+            'tratamiento',
             'receta',
             'usuario_id',
             'selectEnfermedades'
-            
+
         ]);
     }
 
@@ -141,8 +142,9 @@ class Paciente extends Component
 
     // Método para actualizar los datos de usuario
     public function refreshUsers()
-    {
-        $this->paciente10 = Usuario::all();
+    {   
+        // rebiar
+        $this->paciente10 = Usuario::whereDoesntHave('usuarios_Roles')->get();
     }
 
     // Método updated para actualizar los datos de usuario cuando se actualiza el estado del componente
@@ -344,7 +346,7 @@ class Paciente extends Component
             'descripcion.min' => 'El campo descripción debe tener al menos :min letras.',
             'descripcion.max' => 'El campo descripción no debe tener más de :max letras.',
             'tipo_consulta.required' => 'El campo es obligatorio.',
-            
+
             'sintomas.required' => 'El campo síntomas es obligatorio.',
             'sintomas.string' => 'El campo síntomas debe contener como minimo NO HAY DESCRIPCION.',
             'sintomas.min' => 'El campo síntomas debe tener al menos :min letras.',
@@ -363,7 +365,7 @@ class Paciente extends Component
             'receta.max' => 'El campo receta no debe tener más de :max letras.',
             'usuario_id.required' => 'El campo es obligatorio.',
         ]);
-        
+
 
         // Convertir 'Activo' a un Inactivo
         $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
@@ -379,12 +381,12 @@ class Paciente extends Component
             'receta' => $this->receta,
             'usuario_id' => $this->usuario_id,
             'estado' => 0,
-            'registro' => Auth::user()->usuario,
+            'registrado' => Auth::user()->usuario
 
         ]);
 
         $consultas->enfermedades()->attach($this->selectEnfermedades);
-        $this->reset(['selectEnfermedades','consulta', 'descripcion', 'tipo_consulta', 'sintomas', 'diagnostico', 'tratamiento', 'receta', 'usuario_id', 'openConsulta',]);
+        $this->reset(['selectEnfermedades', 'consulta', 'descripcion', 'tipo_consulta', 'sintomas', 'diagnostico', 'tratamiento', 'receta', 'usuario_id', 'openConsulta',]);
         $this->consulta = Consulta::all();
     }
 
@@ -409,6 +411,7 @@ class Paciente extends Component
 
     public function render()
     {
+        
         $pacientes = Usuario::where('nombre', 'like', '%' . $this->search . '%')
             ->orWhere('ap_paterno', 'like', '%' . $this->search . '%')
             ->orWhere('ap_materno', 'like', '%' . $this->search . '%')
@@ -417,4 +420,5 @@ class Paciente extends Component
             ->paginate(5);
         return view('livewire.paciente.paciente', compact('pacientes'));
     }
+
 }

@@ -27,20 +27,20 @@
                         <i class="fas fa-sort float-right mt-1"></i>
                     </th>
 
-                    <th scope="col"
+                    {{-- <th scope="col"
                         class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         wire:click = "order ('descripcion')">
-                        Paterno
+                        Paterno --}}
                         {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
+                        {{-- <i class="fas fa-sort float-right mt-1"></i>
+                    </th> --}}
 
-                    <th scope="col"
+                    {{-- <th scope="col"
                         class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Materno
+                        Materno --}}
                         {{-- icono de tabla --}}
                         {{-- <i class="fas fa-sort float-right mt-1"></i> --}}
-                    </th>
+                    {{-- </th> --}}
 
                     <th scope="col"
                         class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -92,7 +92,7 @@
                             </div>
                         </td>
 
-                        <td class="px-6 py-4">
+                        {{-- <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">
                                 {{ $usuario->ap_paterno }}
                             </div>
@@ -102,7 +102,7 @@
                             <div class="text-sm text-gray-900">
                                 {{ $usuario->ap_materno }}
                             </div>
-                        </td>
+                        </td> --}}
 
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">
@@ -139,7 +139,7 @@
                         </td>
 
                         <td>
-                            <x-wire.dropdown align="right" wire:key="usuario-{{ $usuario->id }}">
+                            <x-wire.dropdown align="right" wire:key="usuario-{{ $usuario->id }}" style="position: relative; z-index:50;">
                                 <x-slot name="trigger">
                                     <x-wire.button outline sky label="Options" icon="chevron-down" />
                                 </x-slot>
