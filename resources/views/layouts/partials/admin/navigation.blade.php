@@ -1,11 +1,10 @@
 <nav class="fixed top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
     <div class="px-3 py-3 lg:px-5 lg:pl-3">
         <div class="flex items-center justify-between">
-            <div class="flex items-center justify-start rtl:justify-end"> 
+            <div class="flex items-center justify-start rtl:justify-end">
                 {{-- rtl:justify-end --}}
-                <button x-on:click="sidebarOpen = !sidebarOpen"
-                    data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar"
-                    type="button"
+                <button x-on:click="sidebarOpen = !sidebarOpen" data-drawer-target="logo-sidebar"
+                    data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar" type="button"
                     class="inline-flex items-center p-2 text-sm text-gray-500 rounded-lg sm:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600">
                     <span class="sr-only">Open sidebar</span>
                     <svg class="w-6 h-6" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"
@@ -15,17 +14,19 @@
                         </path>
                     </svg>
                 </button>
-                {{-- <a href="https://flowbite.com" class="flex ms-2 md:me-24">
+                <a href="https://flowbite.com" class="flex ms-2 md:me-24">
                     <img src="https://flowbite.com/docs/images/logo.svg" class="h-8 me-3" alt="FlowBite Logo" />
                     <span
                         class="self-center text-xl font-semibold sm:text-2xl whitespace-nowrap dark:text-white">Flowbite</span>
-                </a> --}}
-                <a href="" class="flex ms-2 md:me-24">
+                </a>
+                {{-- <a href="" class="flex ms-2 md:me-24">
                     <img src="https://flowbite.com/docs/images/logo.svg" class="h-8 me-3" alt="FlowBite Logo" />
                     <span
                         class="self-center text-xl font-semibold sm:text-2xl whitespace-nowrap dark:text-white">AMTA</span>
-                </a>
+                </a> --}}
+
             </div>
+
             <div class="flex items-center">
                 <div class="flex items-center ms-3">
                     <x-dropdown align="right" width="48">
@@ -54,14 +55,14 @@
 
                         <x-slot name="content">
                             <!-- Account Management -->
-                            {{-- <div class="block px-4 py-2 text-xs text-gray-400">
+                            <div class="block px-4 py-2 text-xs text-gray-400">
                                 {{ __('Manage Account') }}
                             </div>
 
-
-                            <x-dropdown-link href="{{ route('profile.show') }}">
+                            
+                            {{-- <x-dropdown-link href="{{ route('profile.show') }}">
                                 {{ __('Profile') }}
-                            </x-dropdown-link> --}}
+                            </x-dropdown-link>  --}}
 
                             @if (Laravel\Jetstream\Jetstream::hasApiFeatures())
                                 <x-dropdown-link href="{{ route('api-tokens.index') }}">
@@ -69,15 +70,22 @@
                                 </x-dropdown-link>
                             @endif
 
-                            <div class="border-t border-gray-200"></div>
+                            <div class="border-t border-gray-200">
+                                
+                            </div>
 
                             <!-- Authentication -->
                             <form method="POST" action="{{ route('logout') }}" x-data>
                                 @csrf
 
-                                <x-dropdown-link href="{{ route('logout') }}" @click.prevent="$root.submit();">
-                                    {{ __('Log Out') }}
-                                </x-dropdown-link>
+
+                                
+                                    {{-- {{ __('Log Out') }} --}}
+                                    <div class=" ms-4 flex" href="{{ route('logout') }}" @click.prevent="$root.submit();">
+                                        <x-wire.button icon="ban" rose label="Cerrar Sesión" />
+                                        {{-- <x-wire.button icon="key" info label="Cambiar Contraseña" /> --}}
+                                    </div>
+                                
                             </form>
                         </x-slot>
                     </x-dropdown>

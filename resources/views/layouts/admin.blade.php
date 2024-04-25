@@ -34,7 +34,6 @@
     @include('layouts.partials.admin.sidebar')
     @include('layouts.partials.admin.navigation')
 
-
     <div class="p-4 sm:ml-64">
         <div>
 
@@ -42,13 +41,13 @@
 
         </div>
     </div>
-    @include('layouts.partials.admin.footer')
+    {{-- @include('layouts.partials.admin.footer') --}}
 
     @stack('modals')
 
     @livewireScripts
 
-    
+
 </body>
 
 

@@ -13,14 +13,10 @@ return new class extends Migration
     {
         Schema::create('consultas', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->date('consulta')->nullable();
-            $table->boolean('repetida')->nullable();
-            $table->text('descripcion')->nullable()->nullable();
-            $table->string('tipo_consulta')->nullable();
-            $table->text('sintomas')->nullable();
-            $table->text('diagnostico')->nullable();
             $table->text('tratamiento')->nullable();
-            $table->text('receta')->nullable();
+            $table->boolean('ref_cont')->nullable();
+            $table->text('observaciones')->nullable();
+            $table->date('fecha_consulta')->nullable();
             $table->boolean('estado')->nullable();
             $table->string('registrado')->nullable();
             

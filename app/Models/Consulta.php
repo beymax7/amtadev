@@ -10,14 +10,10 @@ class Consulta extends Model
     use HasFactory;
 
     protected $fillable = [
-        'consulta',
-        'repetida',
-        'descripcion',
-        'tipo_consulta',
-        'sintomas',
-        'diagnostico',
         'tratamiento',
-        'receta',
+        'ref_cont',
+        'observaciones',
+        'fecha_consulta',
         'estado',
         'registrado',
         'usuario_id'

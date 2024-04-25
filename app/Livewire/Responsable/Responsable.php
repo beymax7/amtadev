@@ -1,0 +1,350 @@
+<?php
+
+namespace App\Livewire\Responsable;
+
+use App\Models\Institucions;
+use App\Models\Roles;
+use App\Models\User;
+use App\Models\Usuario;
+use App\Models\Usuario_Rol;
+use Illuminate\Support\Facades\Auth;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class Responsable extends Component
+{
+    use WithPagination;
+    public $openCrear = false;
+    public $openEditar = false;
+    public $usuario;
+    // para la tabla order y buqueda
+    public $search;
+    public $sort = 'id';
+    public $direction = 'desc';
+
+    public $usuEdit = [
+        'nombre' => '',
+        'ap_paterno' => '',
+        'ap_materno' => '',
+        'ci' => '',
+        'complemento' => '',
+        'emitido' => '',
+        'nacimiento' => '',
+        'celular' => '',
+        'genero' => '',
+        'profesion' => '',
+        'name' => '',
+        'email' => '',
+        'password' => '',
+        'estado' => '',
+        'cargo' => '',
+    ];
+    public $usuEditId = [
+        'nombre' => '',
+        'ap_paterno' => '',
+        'ap_materno' => '',
+        'ci' => '',
+        'complemento' => '',
+        'emitido' => '',
+        'nacimiento' => '',
+        'celular' => '',
+        'genero' => '',
+        'profesion' => '',
+        'name' => '',
+        'email' => '',
+        'password' => '',
+        'estado' => '',
+        'cargo' => '',
+    ];
+    public $reps;
+    public $nombre, $ap_paterno, $ap_materno, $ci, $complemento, $nacimiento, $celular,
+        $genero, $profesion, $name, $email, $password, $registro, $estado, $cargo, $rols, $roles_id = '', $roles,
+        $inst, $institucions_id = '', $institucion_id, $emitido;
+
+    // para resetear la tabla al momento de crear
+    public function resetForm()
+    {
+        $this->reset([
+            'nombre', 'ap_paterno', 'openCrear', 'ap_materno', 'ci', 'complemento', 'emitido', 'nacimiento', 'celular',
+            'genero', 'profesion', 'name', 'email', 'password', 'cargo', 'roles_id', 'institucions_id'
+        ]);
+    }
+
+    // para ordenar la tabla
+    public function order($sort)
+    {
+
+        if ($this->sort == $sort) {
+            if ($this->direction === 'desc') {
+                $this->direction = 'asc';
+            } else {
+                $this->direction = 'desc';
+            }
+        } else {
+            $this->sort = $sort;
+            $this->direction = 'desc';
+        }
+    }
+
+    public function save()
+    {
+
+        // validaicon
+        $this->validate([
+            'nombre' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'ap_paterno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'ap_materno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'ci' => 'required|numeric|digits_between:6,7',
+            'emitido' => 'required',
+            'complemento' => ['required', 'min:2', 'max:2', 'regex:/^[0-9][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'nacimiento' => [
+                'required',
+                'date',
+                function ($attribute, $value, $fail) {
+                    $edad = Carbon::now()->diff(Carbon::createFromFormat('Y-m-d', $value))->y;
+                    if ($edad < 1 || $edad > 70) {
+                        $fail('Ingrese una fecha válida .');
+                    }
+                }
+            ],
+            'celular' => 'required|numeric|digits:8',
+            'profesion' => ['required', 'min:5', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'genero' => 'required',
+            'name' => ['required', 'min:3', 'max:20'],
+            'email' => ['required', 'email'],
+            'password' => [
+                'required',
+                'min:8',
+                'max:20',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/'
+            ],
+
+            'cargo' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'roles_id' => 'required',
+            'institucions_id' => 'required',
+        ], [
+            'nombre.*' => 'Ingrese un nombre válido.',
+            'ap_paterno.*' => 'Ingrese un apellido válido.',
+            'ap_materno.*' => 'Ingrese un apellido válido.',
+            'ci.*' => 'Ingrese un CI válido',
+            'emitido.*' => 'Seleccione una opción.',
+            'complemento.*' => 'Complemento no es válido.',
+            'nacimiento.*' => 'La fecha no es válida.',
+            'celular.*' => 'Número no válido.',
+            'profesion.*' => 'Ingrese una profesión.',
+            'genero.*' => 'Seleccione una opción.',
+            'name.*' => 'Ingrese un Usuario.',
+            'email.*' => 'Ingrese un gmail.',
+            'password.*' => 'Contraseña no es validad.',
+            'cargo.*' => 'Ingrese un Cargo.',
+            'roles_id.*' => 'Seleccione una opción.',
+            'institucions_id.*' => 'Seleccione una opción.',
+        ]);
+
+        // Mapear el valor del género
+        $generoInt = ($this->genero === 'Masculino') ? 0 : 1;
+        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
+
+        $usuario = Usuario::create([
+            'nombre' => $this->nombre,
+            'ap_paterno' => $this->ap_paterno,
+            'ap_materno' => $this->ap_materno,
+            'ci' => $this->ci,
+            'complemento' => $this->complemento,
+            'emitido' => $this->emitido,
+            'nacimiento' => $this->nacimiento,
+            'celular' => $this->celular,
+            'genero' => $generoInt, // Usar el valor mapeado
+            'estado' => 0, // El valor mapeado
+            'profesion' => $this->profesion,
+            'registro' => Auth::user()->usuario,
+        ]);
+
+
+        Usuario_Rol::create([
+            'usuario' => $this->name,
+            'password' => bcrypt($this->password),
+            // cargo
+            'cargo' => $this->cargo,
+            'registro' => Auth::user()->usuario, //////
+            // 'estado' => true,
+            'usuarios_id' => $usuario->id,
+            // rol
+            'roles_id' => $this->roles_id,
+            // intitucion
+            'institucions_id' => $this->institucions_id,
+        ]);
+
+        // Resetear los valores del formulario después de guardar
+        $this->reset([
+            'nombre', 'ap_paterno', 'ap_materno', 'ci', 'complemento',
+            'nacimiento', 'celular', 'genero', 'profesion', 'openCrear',
+            'name', 'email', 'password', 'cargo', 'emitido', 'roles_id', 'institucions_id'
+        ]);
+
+        // Actualizar la lista de usuarios después de guardar
+        $this->reps = Usuario::all();
+    }
+
+
+    // para resetear la paginacion
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function edit($usuId)
+    {
+        $this->openEditar = true;
+
+        // para update
+        $this->usuEditId = $usuId;
+
+        // Obtener el usuario para editar
+        $usuario = Usuario::find($usuId);
+
+        $this->usuEdit['nombre'] = $usuario->nombre;
+        $this->usuEdit['ap_paterno'] = $usuario->ap_paterno;
+        $this->usuEdit['ap_materno'] = $usuario->ap_materno;
+        $this->usuEdit['ci'] = $usuario->ci;
+        $this->usuEdit['complemento'] = $usuario->complemento;
+        $this->usuEdit['emitido'] = $usuario->emitido;
+        $this->usuEdit['nacimiento'] = $usuario->nacimiento;
+        $this->usuEdit['celular'] = $usuario->celular;
+        $this->usuEdit['genero'] = ($usuario->genero == 0) ? 'Masculino' : 'Femenino';
+        $this->usuEdit['profesion'] = $usuario->profesion;
+
+
+        // Obtener el registro de Usuario_Rol asociado al usuario
+        $usuarioRol = Usuario_Rol::where('usuarios_id', $usuId)->first();
+        if ($usuarioRol) {
+            // Asignar los valores a usuEdit, incluyendo roles_id
+            $this->usuEdit['name'] = $usuarioRol->usuario;
+            $this->usuEdit['password'] = substr($usuarioRol->password, 0, 7);
+            $this->usuEdit['cargo'] = $usuarioRol->cargo;
+            $this->usuEdit['roles_id'] = $usuarioRol->roles_id; // Asignar el valor de roles_id
+            $this->usuEdit['institucions_id'] = $usuarioRol->institucions_id; // Asignar el valor de roles_id
+        }
+    }
+
+
+
+
+    public function update()
+    {
+
+        // Validaciones
+        $this->validate([
+            'usuEdit.nombre' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'usuEdit.ap_paterno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'usuEdit.ap_materno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'usuEdit.ci' => 'required|numeric|digits_between:6,7',
+            'usuEdit.emitido' => 'required',
+            'usuEdit.complemento' => ['required', 'min:2', 'max:2', 'regex:/^[0-9][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'usuEdit.nacimiento' => [
+                'required',
+                'date',
+                function ($attribute, $value, $fail) {
+                    $edad = Carbon::now()->diff(Carbon::createFromFormat('Y-m-d', $value))->y;
+                    if ($edad < 1 || $edad > 70) {
+                        $fail('Ingrese una fecha válida.');
+                    }
+                }
+            ],
+            'usuEdit.celular' => 'required|numeric|digits:8',
+            'usuEdit.profesion' => ['required', 'min:5', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'usuEdit.genero' => 'required',
+            'usuEdit.name' => ['required', 'min:3', 'max:20'],
+            'usuEdit.email' => ['required', 'email'],
+            'usuEdit.password' => [
+                'nullable',
+                'min:8',
+                'max:20',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/'
+            ],
+            'usuEdit.cargo' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'usuEdit.roles_id' => 'required',
+            'usuEdit.institucions_id' => 'required',
+        ], [
+            'usuEdit.nombre.*' => 'Ingrese un nombre válido.',
+            'usuEdit.ap_paterno.*' => 'Ingrese un apellido válido.',
+            'usuEdit.ap_materno.*' => 'Ingrese un apellido válido.',
+            'usuEdit.ci.*' => 'Ingrese un CI válido.',
+            'usuEdit.emitido.*' => 'Seleccione una opción.',
+            'usuEdit.complemento.*' => 'Complemento no es válido.',
+            'usuEdit.nacimiento.*' => 'La fecha no es válida.',
+            'usuEdit.celular.*' => 'Número no válido.',
+            'usuEdit.profesion.*' => 'Ingrese una profesión.',
+            'usuEdit.genero.*' => 'Seleccione una opción.',
+            'usuEdit.name.*' => 'Ingrese un Usuario.',
+            'usuEdit.email.*' => 'Ingrese un correo electrónico válido.',
+            'usuEdit.password.*' => 'La contraseña no es valida.',
+            'usuEdit.cargo.*' => 'Ingrese un Cargo.',
+            'usuEdit.roles_id.*' => 'Seleccione una opción.',
+            'usuEdit.institucions_id.*' => 'Seleccione una opción.',
+        ]);
+
+        // Buscar el usuario por su ID
+        $usuario = Usuario::find($this->usuEditId);
+
+        // Verificar si el usuario existe
+        if ($usuario) {
+            // Mapear el género de cadena a entero
+            $generoInt = ($this->usuEdit['genero'] === 'Masculino') ? 0 : 1;
+
+
+            // Actualizar los datos del usuario
+            $usuario->update([
+                'nombre' => $this->usuEdit['nombre'],
+                'ap_paterno' => $this->usuEdit['ap_paterno'],
+                'ap_materno' => $this->usuEdit['ap_materno'],
+                'ci' => $this->usuEdit['ci'],
+                'complemento' => $this->usuEdit['complemento'],
+                'emitido' => $this->usuEdit['emitido'],
+                'nacimiento' => $this->usuEdit['nacimiento'],
+                'celular' => $this->usuEdit['celular'],
+                'genero' => $generoInt,
+                'profesion' => $this->usuEdit['profesion']
+            ]);
+
+            // Actualizar o crear el registro en Usuario_Rol
+            Usuario_Rol::updateOrCreate(
+                ['usuarios_id' => $this->usuEditId], // Condición de búsqueda
+                [ // Datos a actualizar o crear
+                    'usuario' => $this->usuEdit['name'],
+                    'password' => bcrypt($this->usuEdit['password']),
+                    'cargo' => $this->usuEdit['cargo'],
+                    'roles_id' => $this->usuEdit['roles_id'], // Asignar el valor de roles_id
+                    'institucions_id' => $this->usuEdit['institucions_id'] // Asignar el valor de roles_id
+                ]
+            );
+
+            // Resetear los valores del formulario y la variable de control
+            $this->reset(['usuEditId', 'usuEdit', 'openEditar']);
+            $this->reps = Usuario::all();
+        }
+    }
+
+    public function mount()
+    {
+        // $this->user = User::all();
+        $this->reps = Usuario::whereHas('usuarios_Roles', function ($query) {
+            $query->where('roles_id', 2);
+        })->get();
+
+
+        $this->rols = Roles::all();
+        $this->inst = Institucions::all();
+    }
+
+    public function render()
+    {
+        $responsable = Usuario::where('nombre', 'like', '%' . $this->search . '%')
+            ->orWhere('ap_paterno', 'like', '%' . $this->search . '%')
+            ->orWhere('ap_materno', 'like', '%' . $this->search . '%')
+            ->orWhere('ci', 'like', '%' . $this->search . '%')
+            ->orderBy($this->sort, $this->direction)
+            ->paginate(5);
+        return view('livewire.responsable.responsable', compact('responsable'));
+    }
+}

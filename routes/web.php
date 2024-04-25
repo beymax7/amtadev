@@ -62,4 +62,12 @@ Route::middleware([
     Route::get('/enfermedad', function () {
         return view('vista.enfermedad');
     })->name('enfermedad');
+
+    Route::get('/responsable', function () {
+        return view('vista.responsable');
+    })->name('responsable');
+
+    Route::get('/prestador', function () {
+        return view('vista.prestador');
+    })->name('prestador');
 });

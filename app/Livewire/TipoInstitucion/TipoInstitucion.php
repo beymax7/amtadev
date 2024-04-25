@@ -70,23 +70,26 @@ class TipoInstitucion extends Component
     }
 
     public function save()
-    {
-        $this->validate([
-            'nombre' => 'required|max:100',
-            'descripcion' => 'required|string|max:250',
-            'estado' => 'required|boolean',
-        ],);
+    {   
 
-        $estadoInt = ($this->estado === 'Activo') ? 1 : 2;
+        $this->validate([
+            'nombre' => ['required', 'min:5', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+        ], [
+            'nombre.*' => 'Ingrese un nombre válido.',
+            'descripcion.*' => 'Ingrese una descripción válida.',
+        ]);
+
+        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
 
         Tipos_institucions::create([
             'nombre' => $this->nombre,
             'descripcion' => $this->descripcion,
             'registro' => Auth::user()->usuario,
-            'estado' => $estadoInt, // El valor mapeado
+            'estado' => 0, // El valor mapeado
 
         ]);
-        $this->reset(['nombre', 'descripcion', 'estado', 'openCrear']);
+        $this->reset(['nombre', 'descripcion','openCrear']);
         $this->instituciones = Tipos_institucions::all();
     }
 
@@ -100,29 +103,23 @@ class TipoInstitucion extends Component
         $insts = Tipos_institucions::find($instId);
         $this->instEdit['nombre'] = $insts->nombre;
         $this->instEdit['descripcion'] = $insts->descripcion;
-        $this->instEdit['estado'] = ($insts->estado == 1) ? 'Activo' : 'Inactivo';
     }
 
     public function update()
     {   
+        // validacion
         $this->validate([
-            'instEdit.nombre' => 'required|max:100',
-            'instEdit.descripcion' => 'required|string|max:250',
-            'instEdit.estado' => 'required|in:Activo,Inactivo',
+            'instEdit.nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'instEdit.descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
         ], [
-            'instEdit.nombre.required' => 'Este campo nombre es obligatorio',
-            'instEdit.descripcion.required' => 'Este campo descripción es obligatorio',
-            'instEdit.estado.required' => 'Este campo estado es obligatorio',
-        ],);
-        
-
-        $estadoInt = ($this->instEdit['estado'] === 'Activo') ? 1 : 2;
+            'instEdit.nombre.*' => 'Ingrese un nombre válido.',
+            'instEdit.descripcion.*' => 'Ingrese una descripción válida.',
+        ]);
 
         $inst = Tipos_institucions::find($this->instEditId);
         $inst->update([
             'nombre' => $this->instEdit['nombre'],
             'descripcion' => $this->instEdit['descripcion'],
-            'estado' => $estadoInt,
         ]);
 
         $this->reset(['instEditId', 'instEdit', 'openEditar']);

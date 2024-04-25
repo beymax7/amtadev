@@ -3,7 +3,7 @@
     <div class="px-6 py-4 flex items-center justify-between">
         <x-input class="w-1/4 mr-2" placeholder="Buscar" wire:model.live="search" />
 
-        <x-wire.button wire:click="$set('openCrear', true)" info label="Añadir Institución" icon="plus" class="ml-2" />
+        <x-wire.button wire:click="$set('openCrear', true)" sky label="Añadir Institución" icon="plus" class="ml-2" />
     </div>
 
     {{-- table --}}
@@ -12,6 +12,12 @@
         <table class="min-w-full divide-y divide-gray-200 overflow-x-auto table-fixed">
             <thead class="bg-gray-50">
                 <tr>
+
+                    <th scope="col"
+                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                    </th>
+
                     <th scope="col"
                         class=" w-24 cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         wire:click="order ('id')">
@@ -56,16 +62,28 @@
                         {{-- <i class="fas fa-sort float-right mt-1"></i> --}}
                     </th>
 
-                    <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                    </th>
-
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @foreach ($inst as $ins)
                     <tr>
+
+                        <td>
+                            <x-wire.dropdown align="right" wire:key="insticion-{{ $ins->id }}"
+                                style="position: relative; z-index:50;">
+                                <x-slot name="trigger">
+                                    <x-wire.button outline sky label="Options" icon="chevron-down" />
+                                </x-slot>
+
+                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $ins->id }})"
+                                    label="Editar" />
+                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $ins->id }})"
+                                    label="Eliminar" />
+                                <x-wire.dropdown.item icon="refresh" wire:click="reingresar({{ $ins->id }})"
+                                    label="Reingresar" />
+                            </x-wire.dropdown>
+                        </td>
+
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">
                                 {{ $ins->id }}
@@ -100,7 +118,7 @@
                             <div class="text-sm text-gray-900">
 
                                 <div class="text-sm text-gray-900">
-                                    @if ($ins->estado == 1)
+                                    @if ($ins->estado == 0)
                                         <x-wire.badge flat positive label="Activo" />
                                     @else
                                         <x-wire.badge flat negative label="Inactivo" />
@@ -110,18 +128,6 @@
                             </div>
                         </td>
 
-                        <td>
-                            <x-wire.dropdown align="right" wire:key="insticion-{{ $ins->id }}" style="position: relative; z-index:50;">
-                                <x-slot name="trigger">
-                                    <x-wire.button outline sky label="Options" icon="chevron-down" />
-                                </x-slot>
-
-                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $ins->id }})"
-                                    label="Editar" />
-                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $ins->id }})"
-                                    label="Eliminar" />
-                            </x-wire.dropdown>
-                        </td>
                     </tr>
                 @endforeach
             </tbody>
@@ -137,32 +143,68 @@
     <form wire:submit="save">
         {{-- modal --}}
         <x-wire.modal wire:model.defer="openCrear" max-width="xl" blur="sm">
-            <x-wire.card title="Crear Institución">
-                <div class="grid grid-cols-1 gap-4">
-                    <x-wire.input icon="library" label="Nombre" placeholder="Nombre" wire:model="nombre" />
-                    <x-wire.input icon="home" label="Dirección" placeholder="Escriba su dirección"
-                        wire:model="direccion" />
-                    <x-wire.input icon="phone-missed-call" label="Télefono" placeholder="Número de referencia"
-                        wire:model="telefono" />
-                    {{-- select para estado activo o inactivo --}}
-                    <x-wire.select icon="check-circle" label="Estado" placeholder="Selecione el estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
-                        wire:model="estado" />
+            <x-wire.card>
+                <x-wire.badge rounded flat sky class="ml-12 flex justify-center">
+                    <x-wire.icon name="office-building" class="w-8 h-8" />
+                    <h1 class="text-3xl font-semibold text-gray-900 leading-tight">REGISTRAR INSTITUCIÓN</h1>
+                </x-wire.badge>
 
-                    {{-- muestra tipo de institución --}}
-                    <x-wire.select icon="check-circle" label="Tipo de Institución" placeholder="Tipo de institución"
-                        wire:model="tipos_institucions_id">
-                        @foreach ($tipo as $tip)
-                            <x-wire.select.option :label="$tip->nombre" :value="$tip->id" />
-                        @endforeach
-                    </x-wire.select>
+                <div class="grid grid-cols-1 gap-4">
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="library" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Nombres</label>
+                        </div>
+                        <x-wire.input placeholder="Nombres" wire:model="nombre" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="home" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Dirección</label>
+                        </div>
+                        <x-wire.input placeholder="Escriba su dirección" wire:model="direccion" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="phone-missed-call" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Télefono</label>
+                        </div>
+                        <x-wire.input placeholder="télefono" wire:model="telefono" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="map" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Red de Salud</label>
+                        </div>
+                        <x-wire.select placeholder="Seleccione una Red" :options="['HOLANDES', 'LOTES Y SERVICIOS', 'SENKATA', 'COREA', 'LOS ANDES']" wire:model.defer="red" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="check-circle" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Tipo de Institución</label>
+                        </div>
+                        {{-- muestra tipo de institución --}}
+                        <x-wire.select placeholder="Tipo de institución" wire:model="tipos_institucions_id">
+                            @foreach ($tipo as $tip)
+                                <x-wire.select.option :label="$tip->nombre" :value="$tip->id" />
+                            @endforeach
+                        </x-wire.select>
+                    </div>
 
                 </div>
 
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" wire:click="resetForm" />
-                            <x-wire.button primary type="submit" label="Guardar" />
+                            <x-wire.button class="font-bold dark:text-white" flat label="Cancelar" icon="x"
+                                wire:click="resetForm" />
+                            <x-wire.button class="font-bold dark:text-white" primary type="submit" icon="save"
+                                label="Guardar" />
                         </div>
                     </div>
                 </x-slot>
@@ -175,22 +217,53 @@
     <form wire:submit="update">
         {{-- modal --}}
         <x-wire.modal wire:model.defer="openEditar" max-width="xl" blur="sm">
-            <x-wire.card title="Editar Institución">
-                <div class="grid grid-cols-1 gap-4">
-                    <x-wire.input icon="library" label="Nombre" placeholder="Nombre" wire:model="instEdit.nombre" />
-                    <x-wire.input icon="home" label="Dirección" placeholder="Escriba su dirección"
-                        wire:model="instEdit.direccion" />
-                    <x-wire.input icon="phone-missed-call" label="Télefono" placeholder="Número de referencia"
-                        wire:model="instEdit.telefono" />
-                    {{-- select para estado activo o inactivo --}}
-                    <x-wire.select icon="check" label="Estado" placeholder="Selecione el estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
-                        wire:model="instEdit.estado" />
+            <x-wire.card>
 
-                    {{-- muestra tipo de institución --}}
+                <x-wire.badge rounded flat sky class="ml-12 flex justify-center">
+                    <x-wire.icon name="refresh" class="w-8 h-8" />
+                    <h1 class="text-3xl font-semibold text-gray-900 leading-tight">ACTUALIZAR INSTITUCIÓN</h1>
+                </x-wire.badge>
+
+                <div class="grid grid-cols-1 gap-4">
                     <div>
-                        <x-label>
-                            Tipo de Institución
-                        </x-label>
+                        <div class="flex items-center">
+                            <x-wire.icon name="library" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Nombres</label>
+                        </div>
+                        <x-wire.input placeholder="Nombres" wire:model="instEdit.nombre" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="home" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Dirección</label>
+                        </div>
+                        <x-wire.input placeholder="Escriba su dirección" wire:model="instEdit.direccion" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="phone-missed-call" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Télefono</label>
+                        </div>
+                        <x-wire.input placeholder="télefono" wire:model="instEdit.telefono" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="map" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Red de Salud</label>
+                        </div>
+                        <x-wire.select placeholder="Seleccione una Red" :options="['HOLANDES', 'LOTES Y SERVICIOS', 'SENKATA', 'COREA', 'LOS ANDES']"
+                            wire:model.defer="instEdit.red" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="check-circle" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white"> Institución</label>
+                        </div>
+                        {{-- muestra tipo de institución --}}
                         <x-select class="w-full" wire:model="instEdit.tipos_institucions_id">
 
                             @foreach ($tipo as $tip)
@@ -200,15 +273,16 @@
                             @endforeach
                         </x-select>
                     </div>
-                    {{-- End muestra roles  --}}
 
                 </div>
 
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" wire:click="resetMoldal" />
-                            <x-wire.button primary type="submit" label="Guardar" />
+                            <x-wire.button class="font-bold dark:text-white" flat label="Cancelar" icon="x"
+                                wire:click="resetMoldal" />
+                            <x-wire.button class="font-bold dark:text-white" primary type="submit" icon="save"
+                                label="Guardar" />
                         </div>
                     </div>
                 </x-slot>

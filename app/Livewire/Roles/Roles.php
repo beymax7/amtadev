@@ -73,27 +73,22 @@ class Roles extends Component
 
     public function save()
     {
-
+        // validacion
         $this->validate([
-            'nombre' => 'required|string|max:100',
-            'descripcion' => 'required|string|max:250',
-            'estado' => 'required|boolean',
+            'nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
         ], [
-            'nombre.required' => 'El nombre es obligatorio.',
-            'nombre.max' => 'El nombre no debe tener más de 100 caracteres.',
-            'descripcion.required' => 'La descripción es obligatoria.',
-            'descripcion.max' => 'La descripción no debe tener más de 250 caracteres.',
-            'estado.required' => 'El estado es obligatorio.',
-            'estado.in' => 'El estado debe ser "activo" o "inactivo".',
+            'nombre.*' => 'Ingrese un nombre válido.',
+            'descripcion.*' => 'Ingrese una descripción válida.',
         ]);
 
-        $estadoInt = ($this->estado === 'Activo') ? 1 : 2;
+        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
 
         ModelsRoles::create(
-            $this->only(['nombre', 'descripcion', 'estado' => $estadoInt,])
+            $this->only(['nombre', 'descripcion', 'estado' => 0,])
                 + ['registro' => Auth::user()->usuario]
         );
-        $this->reset(['nombre', 'descripcion', 'openCrear', 'estado']);
+        $this->reset(['nombre', 'descripcion', 'openCrear']);
         $this->roles = ModelsRoles::all();
     }
 
@@ -107,31 +102,24 @@ class Roles extends Component
         $rol = ModelsRoles::find($rolId);
         $this->rolEdit['nombre'] = $rol->nombre;
         $this->rolEdit['descripcion'] = $rol->descripcion;
-        $this->rolEdit['estado'] = ($rol->estado == 1) ? 'Activo' : 'Inactivo';
     }
 
     public function update()
     {
+        // validacion
         $this->validate([
-            'rolEdit.nombre' => 'required|string|max:100',
-            'rolEdit.descripcion' => 'required|string|max:250',
-            'estado' => 'required|boolean',
+            'rolEdit.nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'rolEdit.descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
         ], [
-            'rolEdit.nombre.required' => 'El nombre es obligatorio.',
-            'rolEdit.nombre.max' => 'El nombre no debe tener más de 100 caracteres.',
-            'rolEdit.descripcion.required' => 'La descripción es obligatoria.',
-            'rolEdit.descripcion.max' => 'La descripción no debe tener más de 250 caracteres.',
-            'rolEdit.estado.required' => 'El estado es obligatorio.',
-            'rolEdit.estado.in' => 'El estado debe ser "activo" o "inactivo".',
+            'rolEdit.nombre.*' => 'Ingrese un nombre válido.',
+            'rolEdit.descripcion.*' => 'Ingrese una descripción válida.',
         ]);
-
-        $estadoInt = ($this->instEdit['estado'] === 'Activo') ? 1 : 2;
 
         $rol = ModelsRoles::find($this->rolEditId);
         $rol->update([
             'nombre' => $this->rolEdit['nombre'],
             'descripcion' => $this->rolEdit['descripcion'],
-            'estado' => $estadoInt,
+
         ]);
 
         $this->reset(['rolEditId', 'rolEdit', 'openEditar']);

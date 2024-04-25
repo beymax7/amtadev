@@ -12,6 +12,7 @@ class Institucions extends Model
         'nombre',
         'direccion',
         'telefono',
+        'red',
         'registro',
         'estado',
         'tipos_institucions_id'

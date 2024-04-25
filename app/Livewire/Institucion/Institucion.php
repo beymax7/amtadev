@@ -22,17 +22,19 @@ class Institucion extends Component
         'nombre' => '',
         'direccion' => '',
         'telefono' => '',
+        'red' => '',
         'estado' => '',
     ];
     public $instEdit = [
         'nombre' => '',
         'direccion' => '',
         'telefono' => '',
+        'red' => '',
         'estado' => '',
     ];
 
 
-    public $nombre, $direccion, $telefono, $estado,
+    public $nombre, $direccion, $telefono, $estado, $red,
         $institucion, $tipo, $tipos_institucions_id = '',
         $tipo_institucions_id;
 
@@ -70,38 +72,30 @@ class Institucion extends Component
 
     public function save()
     {
-
+        // validacion  
         $this->validate([
-            'nombre' => 'required|max:100',
-            'direccion' => 'required|string|max:250',
-            'telefono' => 'required|numeric|digits:8',
-            'estado' => 'required|in:Activo,Inactivo',
-            'tipos_institucions_id' => 'required|exists:tipos_institucions,id',
+            'nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'direccion' => ['required', 'min:5', 'max:100'],
+            'telefono' => ['required', 'numeric', 'digits_between:7,10'],
+            'tipos_institucions_id' => ['required', 'exists:tipos_institucions,id'],
         ], [
-            'nombre.required' => 'El nombre es obligatorio.',
-            'nombre.max' => 'El nombre no debe ser mayor de 100 caracteres.',
-            'direccion.required' => 'La dirección es obligatoria.',
-            'direccion.max' => 'La dirección no debe ser mayor de 250 caracteres.',
-            'telefono.required' => 'El teléfono es obligatorio.',
-            'telefono.max' => 'El teléfono no debe ser mayor de 8 caracteres.',
-            'estado.required' => 'El estado es obligatorio.',
-            'estado.in' => 'El estado debe ser "Activo" o "Inactivo".',
-            'tipos_institucions_id.required' => 'El tipo de institución es obligatorio.',
-            'tipos_institucions_id.exists' => 'El tipo de institución seleccionado no es válido.',
+            'nombre.*' => 'Ingrese un nombre válido.',
+            'direccion.*' => 'Ingrese una dirección válida.',
+            'telefono.*' => 'Ingrese un número de teléfono. ',
+            'tipos_institucions_id.*' => 'Seleccione .',
         ]);
 
-
-        $estadoInt = ($this->estado === 'Activo') ? 1 : 2;
+        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
 
         Institucions::create(
-            $this->only(['nombre', 'direccion', 'telefono']) + [
-                'estado' => $estadoInt,
+            $this->only(['nombre', 'direccion', 'telefono', 'red']) + [
+                'estado' => 0,
                 'registro' => Auth::user()->usuario,
                 'tipos_institucions_id' => $this->tipos_institucions_id,
             ]
         );
 
-        $this->reset(['nombre', 'direccion', 'telefono', 'estado', 'openCrear', 'tipos_institucions_id']);
+        $this->reset(['nombre', 'direccion', 'telefono', 'red', 'openCrear', 'tipos_institucions_id']);
         $this->institucion = Institucions::all();
     }
 
@@ -119,7 +113,7 @@ class Institucion extends Component
         $this->instEdit['nombre'] = $institucion->nombre;
         $this->instEdit['direccion'] = $institucion->direccion;
         $this->instEdit['telefono'] = $institucion->telefono;
-        $this->instEdit['estado'] = ($institucion->estado == 1) ? 'Activo' : 'Inactivo';
+        $this->instEdit['red'] = $institucion->red;
 
         // Obtener el tipo de institución asociado a la institución
         $tipo_institucion = Tipos_institucions::findOrFail($institucion->tipos_institucions_id);
@@ -131,26 +125,19 @@ class Institucion extends Component
 
     public function update()
     {
-        $this->validate([
-            'instEdit.nombre' => 'required|string|max:100',
-            'instEdit.direccion' => 'required|string|max:250',
-            'instEdit.telefono' => 'required|numeric|max:99999999', // Acepta solo números y máximo 8 dígitos
-            'instEdit.estado' => 'required|in:Activo,Inactivo',
-            'instEdit.tipos_institucions_id' => 'required|exists:tipos_institucions,id',
-        ], [
-            'instEdit.nombre.required' => 'El nombre es obligatorio.',
-            'instEdit.nombre.max' => 'El nombre no debe tener más de 100 caracteres.',
-            'instEdit.direccion.required' => 'La dirección es obligatoria.',
-            'instEdit.direccion.max' => 'La dirección no debe tener más de 250 caracteres.',
-            'instEdit.telefono.required' => 'El teléfono es obligatorio.',
-            'instEdit.telefono.numeric' => 'El teléfono debe ser un valor numérico.',
-            'instEdit.telefono.max' => 'El teléfono debe tener como máximo 8 dígitos.',
-            'instEdit.estado.required' => 'El estado es obligatorio.',
-            'instEdit.estado.in' => 'El estado debe ser "Activo" o "Inactivo".',
-            'instEdit.tipos_institucions_id.required' => 'El tipo de institución es obligatorio.',
-            'instEdit.tipos_institucions_id.exists' => 'El tipo de institución seleccionado no es válido.',
-        ]);
 
+        // Validar los campos antes de actualizar
+        $this->validate([
+            'instEdit.nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'instEdit.direccion' => ['required', 'min:5', 'max:100'],
+            'instEdit.telefono' => ['required', 'numeric', 'digits_between:7,10'],
+            'instEdit.tipos_institucions_id' => ['required', 'exists:tipos_institucions,id'],
+        ], [
+            'instEdit.nombre.*' => 'Ingrese un nombre válido.',
+            'instEdit.direccion.*' => 'Ingrese una dirección válida.',
+            'instEdit.telefono.*' => 'Ingrese un número de teléfono válido.',
+            'instEdit.tipos_institucions_id.*' => 'Seleccione un tipo de institución válido.',
+        ]);
 
         // Buscar la institución por su ID
         $institucion = Institucions::find($this->instEditId);
@@ -163,7 +150,7 @@ class Institucion extends Component
             'nombre' => $this->instEdit['nombre'],
             'direccion' => $this->instEdit['direccion'],
             'telefono' => $this->instEdit['telefono'],
-            'estado' => $estadoInt,
+            'red' => $this->instEdit['red'],
             'tipos_institucions_id' => $this->instEdit['tipos_institucions_id'],
             // Otros campos que desees actualizar
         ]);
@@ -173,9 +160,15 @@ class Institucion extends Component
     }
 
     public function destroy($instId)
+    {   
+        $inst = Institucions::where('id', $instId)->update(['estado' => '1']);
+        $this->institucion = Institucions::all();
+    }
+
+    public function reingresar($instId)
     {
-        $inst = Institucions::find($instId);
-        $inst->delete();
+
+        $inst = Institucions::where('id', $instId)->update(['estado' => '0']);
         $this->institucion = Institucions::all();
     }
 

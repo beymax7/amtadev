@@ -14,9 +14,11 @@ class Usuario extends Model
         'ap_materno',
         'ci',
         'complemento',
+        'emitido',
         'nacimiento',
         'celular',
         'genero',
+        'procedencia',
         'profesion',
         'estado',
         'registro',
@@ -43,6 +45,11 @@ class Usuario extends Model
     public function consultas()
     {
         return $this->hasMany(Consulta::class);
+    }
+    // 
+    public function prenatals()
+    {
+        return $this->hasMany(Prenatal::class);
     }
 
 }

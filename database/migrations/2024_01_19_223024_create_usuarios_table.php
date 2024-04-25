@@ -18,10 +18,12 @@ return new class extends Migration
             $table->string('ap_materno')->nullable();
             $table->integer('ci')->nullable();
             $table->string('complemento')->nullable();
+            $table->string('emitido')->nullable();
             $table->date('nacimiento')->nullable();
             $table->integer('celular')->nullable();
             $table->boolean('genero')->nullable();
             $table->string('profesion')->nullable();
+            $table->string('procedencia')->nullable();
             $table->boolean('estado')->default(false);
             $table->string('registro')->nullable();
             $table->timestamps();

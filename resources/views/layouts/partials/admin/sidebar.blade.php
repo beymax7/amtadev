@@ -14,7 +14,7 @@
         ],
         [
             'icon' => 'fa-solid fa-user-shield',
-            'name' => 'Usuario',
+            'name' => 'Gestionar Usuarios',
             'route' => route('usuario'),
             'active' => request()->routeIs('usuario'),
         ],
@@ -29,12 +29,6 @@
             'name' => 'Institución',
             'route' => route('institucion'),
             'active' => request()->routeIs('institucion'),
-        ],
-        [
-            'icon' => 'fa-solid fa-user-plus',
-            'name' => 'Paciente',
-            'route' => route('paciente'),
-            'active' => request()->routeIs('paciente'),
         ],
         [
             'icon' => 'fa-solid fa-square-virus',

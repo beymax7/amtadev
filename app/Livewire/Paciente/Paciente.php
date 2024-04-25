@@ -5,6 +5,7 @@ namespace App\Livewire\Paciente;
 use App\Models\Consulta;
 use App\Models\Deceso;
 use App\Models\Enfermedad;
+use App\Models\Prenatal;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -29,15 +30,14 @@ class Paciente extends Component
 
     public $openEditarPaciente = false;
     public $openCrear = false;
-    public $openDeceso = false;
+    public $openPrenatal = false;
     public $openConsulta = false;
 
     // para el modal de creación
     public $nombre, $ap_paterno, $ap_materno,
-        $ci, $complemento, $nacimiento, $celular,
+        $ci, $complemento, $nacimiento, $celular, $emitido, $procedencia,
         $genero, $profesion, $estado;
-    // para deceso
-    public $deceso, $prestador, $motivo, $fecha_deceso, $usuario_id = '';
+
     public $paciente10;
     //propiedad para M:N
     public $consultas;
@@ -45,17 +45,23 @@ class Paciente extends Component
     public $consulta;
     public $enfermedades;
     // propiedades para consulta
-    public $repetida, $descripcion, $tipo_consulta, $sintomas, $diagnostico, $tratamiento, $receta;
+    public $tratamiento, $ref_cont, $observaciones, $fecha_consulta;
+    // propiedades para prenatal
+    public   $control_prenatal, $parto_establecimiento,
+        $parto_domicilio, $control_nacido, $control_madre, $deceso_nacido,
+        $deceso_madre, $prevencion, $usuario_id;
     // para recuperar  los datos en la tabla
     public $pacienteEdit = [
         'category_id' => '',
         'nombre' => '',
         'ap_paterno' => '',
         'ap_materno' => '',
-        'ci',
+        'ci' => '',
         'complemento' => '',
+        'emitido' => '',
         'nacimiento' => '',
         'celular' => '',
+        'procedencia' => '',
         'profesion' => '',
         'genero' => '',
         'estado' => '',
@@ -75,8 +81,10 @@ class Paciente extends Component
             'ap_materno',
             'ci',
             'complemento',
+            'emitido',
             'nacimiento',
             'celular',
+            'procedencia',
             'profesion',
             'genero',
             'estado',
@@ -91,30 +99,40 @@ class Paciente extends Component
         $this->reset(['openEditarPaciente']);
     }
 
-    public function resetFormDeceso()
-    {
-        $this->resetValidation();
-        $this->reset(['prestador', 'motivo', 'fecha_deceso', 'usuario_id', 'openDeceso', 'selectEnfermedades']);
-    }
-
     public function resetFormConsulta()
     {
         $this->resetValidation();
         $this->reset([
             'openConsulta',
-            'descripcion',
-            'tipo_consulta',
-            'sintomas',
-            'diagnostico',
             'tratamiento',
-            'receta',
+            'ref_cont',
+            'fecha_consulta',
+            'observaciones',
             'usuario_id',
             'selectEnfermedades'
 
         ]);
     }
 
-
+    public function resetFormPrenatal()
+    {
+        $this->resetValidation();
+        $this->reset([
+            'openPrenatal',
+            'control_prenatal',
+            'parto_establecimiento',
+            'parto_domicilio',
+            'control_nacido',
+            'control_madre',
+            'deceso_nacido',
+            'deceso_madre',
+            'prevencion',
+            'fecha_consulta',
+            'observaciones',
+            'usuario_id',
+            'openPrenatal'
+        ]);
+    }
 
     // para ordenar la tabla
     public function order($sort)
@@ -137,86 +155,46 @@ class Paciente extends Component
     {
         $this->enfermedades = Enfermedad::all();
         $this->consultas = Consulta::all();
-        $this->refreshUsers();
-    }
-
-    // Método para actualizar los datos de usuario
-    public function refreshUsers()
-    {   
-        // rebiar
         $this->paciente10 = Usuario::whereDoesntHave('usuarios_Roles')->get();
     }
 
-    // Método updated para actualizar los datos de usuario cuando se actualiza el estado del componente
-    public function updated()
-    {
-        $this->refreshUsers();
-    }
-    // =======
-
-    public function saveDeceso()
-    {
-        $this->validate([
-            // 'prestador' => ['required', 'string', 'alpha'],
-            'motivo' => ['required', 'string', 'max:250'],
-            'usuario_id' => ['required', 'numeric'], // Agregamos la regla 'numeric' para asegurar que sea un número
-        ], [
-            // 'prestador.required' => 'El prestador es obligatorio.',
-            // 'prestador.alpha' => 'El prestador solo puede contener letras.',
-            'motivo.required' => 'El motivo es obligatorio.',
-            'motivo.max' => 'El motivo no puede exceder los 250 caracteres.',
-            'usuario_id.required' => 'El usuario ID es obligatorio.',
-            'usuario_id.numeric' => 'El usuario ID debe ser un número.',
-        ]);
-
-        $deceso = Deceso::create([
-            // 'prestador' => $this->prestador,
-            'motivo' => $this->motivo,
-            'fecha_deceso' => now()->toDateString(), // Establecemos la fecha deceso como la fecha actual
-            'registro' => Auth::user()->usuario,
-            'usuario_id' => $this->usuario_id,
-        ]);
-
-        $this->reset(['motivo', 'usuario_id', 'openDeceso']);
-        $this->deceso = Deceso::all();
-    }
     public function save()
     {
-        // Validación
+        // validaicon
         $this->validate([
-            'nombre' => ['required', 'min:3', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][a-zA-Záéíóúñ\s]+(?:\s[A-ZÁÉÍÓÚÑ][a-zA-Záéíóúñ\s]+)?$/'],
-            'ap_paterno' => ['required', 'min:3', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][a-zA-Záéíóúñ\s]+$/'],
-            'ap_materno' => ['required', 'min:3', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][a-zA-Záéíóúñ\s]+$/'],
-            'ci' => 'required|numeric|digits:7',
-            'complemento' => 'required',
+            'nombre' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'ap_paterno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'ap_materno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'ci' => 'required|numeric|digits_between:6,7',
+            'emitido' => 'required',
+            'complemento' => ['required', 'min:2', 'max:2', 'regex:/^[0-9][A-ZÁÉÍÓÚÑ\s]*$/'],
             'nacimiento' => [
                 'required',
                 'date',
                 function ($attribute, $value, $fail) {
                     $edad = Carbon::now()->diff(Carbon::createFromFormat('Y-m-d', $value))->y;
                     if ($edad < 1 || $edad > 70) {
-                        $fail('La fecha de nacimiento no es válida.');
+                        $fail('Ingrese una fecha válida .');
                     }
                 }
             ],
             'celular' => 'required|numeric|digits:8',
-            'profesion' => ['required', 'min:5', 'max:100'],
+            'profesion' => ['required', 'min:5', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'procedencia' => ['required', 'min:5', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
             'genero' => 'required',
-            // 'estado' => 'required',
         ], [
-            'nombre.*' => 'Ingrese un nombre válido (mínimo 3 letras), comenzando con mayúscula.',
-            'ap_paterno.*' => 'Ingrese un apellido paterno válido (mínimo 3 letras), comenzando con mayúscula.',
-            'ap_materno.*' => 'Ingrese un apellido materno válido (mínimo 3 letras), comenzando con mayúscula.',
-            'ci.*' => 'Ingrese un CI válido (7 dígitos numéricos).',
-            'complemento.*' => 'Seleccione una opción válida.',
-            'nacimiento.*' => 'Ingrese una fecha de nacimiento válida (entre 1 y 70 años).',
-            'celular.*' => 'Número no válido (8 dígitos numéricos).',
-            'profesion.*' => 'Ingrese una profesión válida (mínimo 5 letra).',
-            'genero.*' => 'El género es obligatorio',
-            // 'estado.*' => 'El estado es obligatorio',
+            'nombre.*' => 'Ingrese un nombre válido.',
+            'ap_paterno.*' => 'Ingrese un apellido válido.',
+            'ap_materno.*' => 'Ingrese un apellido válido.',
+            'ci.*' => 'Ingrese un CI válido',
+            'emitido.*' => 'Seleccione una opción.',
+            'complemento.*' => 'Complemento no es válido.',
+            'nacimiento.*' => 'La fecha no es válida.',
+            'celular.*' => 'Número no válido.',
+            'profesion.*' => 'Ingrese una profesión.',
+            'procedencia.*' => 'No es válido.',
+            'genero.*' => 'Seleccione una opción.',
         ]);
-
-
         //End validadcion
 
         $estadoInt = ($this->estado === 'Activo') ? 0 : 1; //El estado crea activo por defecto 
@@ -228,8 +206,10 @@ class Paciente extends Component
                 'ap_materno',
                 'ci',
                 'complemento',
+                'emitido',
                 'nacimiento',
                 'celular',
+                'procedencia',
                 'profesion',
             ) + [
                 'genero' => $generoInt,
@@ -244,15 +224,17 @@ class Paciente extends Component
             'ap_materno',
             'ci',
             'complemento',
+            'emitido',
             'nacimiento',
             'celular',
             'genero',
             'profesion',
+            'procedencia',
             // 'estado',
             'openCrear'
         ]);
 
-        $this->paciente = Usuario::all();
+        $this->paciente10 = Usuario::all();
     }
 
     public function edit($pacienteId)
@@ -269,149 +251,161 @@ class Paciente extends Component
         $this->pacienteEdit['ap_materno'] = $paciente->ap_materno;
         $this->pacienteEdit['ci'] = $paciente->ci;
         $this->pacienteEdit['complemento'] = $paciente->complemento;
+        $this->pacienteEdit['emitido'] = $paciente->emitido;
         $this->pacienteEdit['nacimiento'] = $paciente->nacimiento;
         $this->pacienteEdit['celular'] = $paciente->celular;
         $this->pacienteEdit['genero'] = ($paciente->genero == 0) ? 'Masculino' : 'Femenino';
         $this->pacienteEdit['profesion'] = $paciente->profesion;
+        $this->pacienteEdit['procedencia'] = $paciente->procedencia;
     }
 
     public function update()
     {
-        $paciente = Usuario::find($this->pacienteEditId);
 
-        // validacion
         $this->validate([
-            'pacienteEdit.nombre' => ['required', 'min:3', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][a-zA-Záéíóúñ\s]+(?:\s[A-ZÁÉÍÓÚÑ][a-zA-Záéíóúñ\s]+)?$/'],
-            'pacienteEdit.ap_paterno' => ['required', 'min:3', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][a-zA-Záéíóúñ\s]+$/'],
-            'pacienteEdit.ap_materno' => ['required', 'min:3', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][a-zA-Záéíóúñ\s]+$/'],
-            'pacienteEdit.ci' => 'required|numeric|digits:7',
-            'pacienteEdit.complemento' => 'required',
+            'pacienteEdit.nombre' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'pacienteEdit.ap_paterno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'pacienteEdit.ap_materno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'pacienteEdit.ci' => 'required|numeric|digits_between:6,7',
+            'pacienteEdit.emitido' => 'required',
+            'pacienteEdit.complemento' => ['required', 'min:2', 'max:2', 'regex:/^[0-9][A-ZÁÉÍÓÚÑ\s]*$/'],
             'pacienteEdit.nacimiento' => [
                 'required',
                 'date',
                 function ($attribute, $value, $fail) {
                     $edad = Carbon::now()->diff(Carbon::createFromFormat('Y-m-d', $value))->y;
                     if ($edad < 1 || $edad > 70) {
-                        $fail('La fecha de nacimiento no es válida.');
+                        $fail('Ingrese una fecha válida.');
                     }
                 }
             ],
             'pacienteEdit.celular' => 'required|numeric|digits:8',
-            'pacienteEdit.profesion' => ['required', 'min:5', 'max:100'],
+            'pacienteEdit.profesion' => ['required', 'min:5', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'pacienteEdit.procedencia' => ['required', 'min:5', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
             'pacienteEdit.genero' => 'required',
-            // 'estado' => 'required',
         ], [
-            'pacienteEdit.nombre.*' => 'Ingrese un nombre válido (mínimo 3 letras), comenzando con mayúscula.',
-            'pacienteEdit.ap_paterno.*' => 'Ingrese un apellido paterno válido (mínimo 3 letras), comenzando con mayúscula.',
-            'pacienteEdit.ap_materno.*' => 'Ingrese un apellido materno válido (mínimo 3 letras), comenzando con mayúscula.',
-            'pacienteEdit.ci.*' => 'Ingrese un CI válido (7 dígitos numéricos).',
-            'pacienteEdit.complemento.*' => 'Seleccione una opción válida.',
-            'pacienteEdit.nacimiento.*' => 'Ingrese una fecha de nacimiento válida (entre 1 y 70 años).',
-            'pacienteEdit.celular.*' => 'Número no válido (8 dígitos numéricos).',
-            'pacienteEdit.profesion.*' => 'Ingrese una profesión válida (mínimo 5 letra).',
-            'pacienteEdit.genero.*' => 'El género es obligatorio',
-            // 'estado.*' => 'El estado es obligatorio',
+            'pacienteEdit.nombre.*' => 'Ingrese un nombre válido.',
+            'pacienteEdit.ap_paterno.*' => 'Ingrese un apellido válido.',
+            'pacienteEdit.ap_materno.*' => 'Ingrese un apellido válido.',
+            'pacienteEdit.ci.*' => 'Ingrese un CI válido.',
+            'pacienteEdit.emitido.*' => 'Seleccione una opción.',
+            'pacienteEdit.complemento.*' => 'Complemento no es válido.',
+            'pacienteEdit.nacimiento.*' => 'La fecha no es válida.',
+            'pacienteEdit.celular.*' => 'Número no válido.',
+            'pacienteEdit.profesion.*' => 'Ingrese una profesión.',
+            'pacienteEdit.procedencia.*' => 'No válido.',
+            'pacienteEdit.genero.*' => 'Seleccione una opción.',
         ]);
-        //End validacion
+
+
+        $paciente = Usuario::find($this->pacienteEditId);
 
         $paciente->update([
             'nombre' => $this->pacienteEdit['nombre'],
             'ap_paterno' => $this->pacienteEdit['ap_paterno'],
             'ap_materno' => $this->pacienteEdit['ap_materno'],
             'ci' => $this->pacienteEdit['ci'],
+            'emitido' => $this->pacienteEdit['emitido'],
             'complemento' => $this->pacienteEdit['complemento'],
             'nacimiento' => $this->pacienteEdit['nacimiento'],
             'celular' => $this->pacienteEdit['celular'],
             'genero' => ($this->pacienteEdit['genero'] == 'Masculino') ? 0 : 1,
+            'procedencia' => $this->pacienteEdit['procedencia'],
+            'profesion' => $this->pacienteEdit['profesion'],
         ]);
         $this->reset(['pacienteEditId', 'pacienteEdit', 'openEditarPaciente']);
 
         //pedir que refresque 
-        $this->paciente = Usuario::all();
+        $this->paciente10 = Usuario::all();
     }
 
     public function saveConsulta()
     {
-        $this->validate([
-            'descripcion' => 'required|string|min:15|max:250',
-            'tipo_consulta' => 'required',
-            'sintomas' => 'required|string|min:15|max:250',
-            'diagnostico' => 'required|string|min:15|max:250',
-            'tratamiento' => 'required|string|min:15|max:250',
-            'receta' => 'required|string|min:15|max:250',
-            'usuario_id' => 'required',
-        ], [
-            'descripcion.required' => 'El campo descripción es obligatorio.',
-            'descripcion.string' => 'El campo descripción debe contener como minimo NO HAY DESCRIPCION.',
-            'descripcion.min' => 'El campo descripción debe tener al menos :min letras.',
-            'descripcion.max' => 'El campo descripción no debe tener más de :max letras.',
-            'tipo_consulta.required' => 'El campo es obligatorio.',
+        $this->openConsulta = true;
 
-            'sintomas.required' => 'El campo síntomas es obligatorio.',
-            'sintomas.string' => 'El campo síntomas debe contener como minimo NO HAY DESCRIPCION.',
-            'sintomas.min' => 'El campo síntomas debe tener al menos :min letras.',
-            'sintomas.max' => 'El campo síntomas no debe tener más de :max letras.',
-            'diagnostico.required' => 'El campo diagnóstico es obligatorio.',
-            'diagnostico.string' => 'El campo diagnóstico debe contener como minimo NO HAY DESCRIPCION.',
-            'diagnostico.min' => 'El campo diagnóstico debe tener al menos :min letras.',
-            'diagnostico.max' => 'El campo diagnóstico no debe tener más de :max letras.',
-            'tratamiento.required' => 'El campo tratamiento es obligatorio.',
-            'tratamiento.string' => 'El campo tratamiento debe contener como minimo NO HAY DESCRIPCION.',
-            'tratamiento.min' => 'El campo tratamiento debe tener al menos :min letras.',
-            'tratamiento.max' => 'El campo tratamiento no debe tener más de :max letras.',
-            'receta.required' => 'El campo receta es obligatorio.',
-            'receta.string' => 'El campo receta debe contener como minimo NO HAY DESCRIPCION.',
-            'receta.min' => 'El campo receta debe tener al menos :min letras.',
-            'receta.max' => 'El campo receta no debe tener más de :max letras.',
-            'usuario_id.required' => 'El campo es obligatorio.',
+        $this->validate([
+            'tratamiento' => ['required', 'min:3', 'max:250', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'observaciones' => ['nullable', 'max:250', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9\s.,!?¡¿()-]*$/'],
+            'selectEnfermedades' => ['required', 'array', 'min:1'], // Al menos una enfermedad debe ser seleccionada
+        ], [
+            'tratamiento.required' => 'El tratamiento solo acepta MAYUSCULAS.',
+            'tratamiento.max' => 'El tratamiento no puede tener más de 255 caracteres.',
+            'observaciones.max' => 'Las observaciones no pueden tener más de 255 caracteres.',
+            'selectEnfermedades.required' => 'Selecciona al menos una enfermedad.',
+            'selectEnfermedades.min' => 'Selecciona al menos una enfermedad.',
         ]);
 
 
         // Convertir 'Activo' a un Inactivo
         $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
+        // Asignar el valor correcto para ref_cont
+        $ref_cont = ($this->ref_cont === null) ? null : (($this->ref_cont === 'Referencia') ? 0 : 1);
 
         $consultas = Consulta::create([
-            'consulta' => now()->toDateString(), // Establecemos la fecha deceso como la fecha actual
-            // 'repetida' => $repetidaInt,
-            'descripcion' => $this->descripcion,
-            'tipo_consulta' => $this->tipo_consulta,
-            'sintomas' => $this->sintomas,
-            'diagnostico' => $this->diagnostico,
             'tratamiento' => $this->tratamiento,
-            'receta' => $this->receta,
-            'usuario_id' => $this->usuario_id,
+            'ref_cont' => $ref_cont, // Usar el valor asignado correctamente
+            'observaciones' => $this->observaciones,
+            'fecha_consulta' => now()->toDateString(), // Formato de fecha correcto
             'estado' => 0,
-            'registrado' => Auth::user()->usuario
-
+            'registrado' => Auth::user()->usuario,
+            'usuario_id' => $this->usuario_id,
         ]);
 
         $consultas->enfermedades()->attach($this->selectEnfermedades);
-        $this->reset(['selectEnfermedades', 'consulta', 'descripcion', 'tipo_consulta', 'sintomas', 'diagnostico', 'tratamiento', 'receta', 'usuario_id', 'openConsulta',]);
+        $this->reset(['selectEnfermedades', 'tratamiento', 'ref_cont', 'observaciones', 'fecha_consulta', 'usuario_id', 'openConsulta']);
         $this->consulta = Consulta::all();
     }
 
-    // ???????????   
-    // Inicializar selectEnfermedades como un array vacío
-    // public $selectEnfermedade = [];
-    // public $select;
+    public function savePrenatal()
+    {
+        
+        $this->validate(
+            [
+                'observaciones' =>  ['nullable', 'min:3', 'max:250', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],],
+            [
+                'observaciones.max' => 'Las observaciones no valida',]
+        );
 
-    // public function guardarEnfermedad()
-    // {
-    //     array_push($this->selectEnfermedades, $this->select);
+        $estadoInt = ($this->estado === 'Activo') ? 0 : 1; //El estado crea activo por defecto 
+        $control_prenatal = ($this->control_prenatal === 'Establecimiento') ? 0 : 1;
+        $parto_establecimiento = ($this->parto_establecimiento === null) ? null : (($this->parto_establecimiento === 'nacido vivo') ? 0 : 1);
+        $parto_domicilio = ($this->parto_domicilio === null) ? null : (($this->parto_establecimiento === 'nacido vivo') ? 0 : 1);
+        $contro_nacido = ($this->control_nacido) ? 0 : 1;
+        $contro_madre = ($this->control_madre) ? 0 : 1;
+        $deceso_nacido = ($this->deceso_nacido) ? 0 : 1;
+        $deceso_madre = ($this->deceso_madre) ? 0 : 1;
+        $ref_cont = ($this->ref_cont === null) ? null : (($this->ref_cont === 'Referencia') ? 0 : 1);
+        $prevencion = ($this->prevencion === null) ? null : (($this->prevencion === 'Si') ? 0 : 1);
 
-    //     $this->reset('select');
-    // }
 
-    // public function eliminar($index)
-    // {
-    //     unset($this->selectEnfermedades[$index]);
-    // }
+        Prenatal::create([
+            'observaciones' => $this->observaciones,
+            'fecha_consulta' => now()->toDateString(), // Formato de fecha correcto
+            'control_prenatal' => $control_prenatal,
+            'parto_establecimiento' => $parto_establecimiento,
+            'parto_domicilio' => $parto_domicilio,
+            'control_nacido' => $contro_nacido,
+            'control_madre' => $contro_madre,
+            'deceso_nacido' => $deceso_nacido,
+            'deceso_madre' => $deceso_madre,
+            'ref_cont' => $ref_cont,
+            'prevencion' => $prevencion,
+            'usuario_id' => $this->usuario_id,
+            'estado' => 0,
+            'registro' => Auth::user()->usuario,
+        ]);
+        $this->reset([
+            'control_prenatal', 'parto_establecimiento', 'parto_domicilio', 'control_nacido', 'observaciones',
+            'control_madre', 'deceso_nacido', 'deceso_madre', 'ref_cont', 'prevencion', 'openPrenatal'
+        ]);
 
-    // ???????????
+        $this->paciente10 = Usuario::all();
+    }
+
 
     public function render()
     {
-        
+
         $pacientes = Usuario::where('nombre', 'like', '%' . $this->search . '%')
             ->orWhere('ap_paterno', 'like', '%' . $this->search . '%')
             ->orWhere('ap_materno', 'like', '%' . $this->search . '%')
@@ -420,5 +414,4 @@ class Paciente extends Component
             ->paginate(5);
         return view('livewire.paciente.paciente', compact('pacientes'));
     }
-
 }

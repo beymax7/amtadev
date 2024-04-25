@@ -13,6 +13,12 @@
         <table class="min-w-full divide-y divide-gray-200 overflow-x-auto table-fixed">
             <thead class="bg-gray-50">
                 <tr>
+                    
+                    <th scope="col"
+                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                    </th>
+
                     <th scope="col"
                         class=" w-24 cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                         wire:click="order ('id')">
@@ -50,16 +56,26 @@
                         {{-- <i class="fas fa-sort float-right mt-1"></i> --}}
                     </th>
 
-                    <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                    </th>
-
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @foreach ($tipoMedics as $tipoMedic)
                     <tr>
+
+                        <td>
+                            <x-wire.dropdown align="right" wire:key="tipomedicamento-{{ $tipoMedic->id }}"
+                                style="position: relative; z-index:50;">
+                                <x-slot name="trigger">
+                                    <x-wire.button outline sky label="Options" icon="chevron-down" />
+                                </x-slot>
+
+                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $tipoMedic->id }})"
+                                    label="Editar" />
+                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $tipoMedic->id }})"
+                                    label="Eliminar" />
+                            </x-wire.dropdown>
+                        </td>
+
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900">
                                 {{ $tipoMedic->id }}
@@ -95,20 +111,6 @@
                             </div>
                         </td>
 
-                        <td>
-
-                            <x-wire.dropdown align="right" wire:key="tipomedicamento-{{ $tipoMedic->id }}" style="position: relative; z-index:50;">
-                                <x-slot name="trigger">
-                                    <x-wire.button outline sky label="Options" icon="chevron-down" />
-                                </x-slot>
-
-                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $tipoMedic->id }})"
-                                    label="Editar" />
-                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $tipoMedic->id }})"
-                                    label="Eliminar" />
-                            </x-wire.dropdown>
-
-                        </td>
                     </tr>
                 @endforeach
             </tbody>
@@ -165,8 +167,8 @@
                         wire:model="medEdit.descripcion" />
 
                     {{-- select para estado activo o inactivo --}}
-                    <x-wire.select icon="check-circle" label="Estado" placeholder="Seleccione el Estado" :options="['1' => 'Activo', '2' => 'Inactivo']"
-                        wire:model="medEdit.estado" />
+                    <x-wire.select icon="check-circle" label="Estado" placeholder="Seleccione el Estado"
+                        :options="['1' => 'Activo', '2' => 'Inactivo']" wire:model="medEdit.estado" />
                 </div>
 
                 <x-slot name="footer">

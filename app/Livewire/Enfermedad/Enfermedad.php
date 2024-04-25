@@ -55,10 +55,13 @@ class Enfermedad extends Component
     public function save()
     {
 
-        // Validaciones
+        // Validar los campos antes de crear una nueva enfermedad
         $this->validate([
-            'nombre' => 'required|string|max:255', 
-            'descripcion' => 'required|string|max:255', 
+            'nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'descripcion' => ['required', 'min:5', 'max:255'],
+        ], [
+            'nombre.*' => 'Ingrese un nombre válido.',
+            'descripcion.*' => 'Ingrese una descripción válida.',
         ]);
 
         $enfermedad = ModelsEnfermedad::create(
@@ -95,11 +98,15 @@ class Enfermedad extends Component
 
     public function update()
     {
-            // Validaciones
-    $this->validate([
-        'enfEdit.nombre' => 'required|string|max:255', 
-        'enfEdit.descripcion' => 'required|string|max:255', 
-    ]);
+
+        // Validar los campos antes de actualizar la enfermedad
+        $this->validate([
+            'enfEdit.nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'enfEdit.descripcion' => ['required', 'min:5', 'max:255'],
+        ], [
+            'enfEdit.nombre.*' => 'Ingrese un nombre válido.',
+            'enfEdit.descripcion.*' => 'Ingrese una descripción válida.',
+        ]);
 
         $Enfermeda = ModelsEnfermedad::find($this->enfEditId);
 
