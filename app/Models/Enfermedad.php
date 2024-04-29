@@ -12,10 +12,8 @@ class Enfermedad extends Model
     protected $fillable = [
         'nombre',
         'descripcion',
-        'diagnostico',
-        'tratamiento',
-        'nota',
         'estado',
+        'registro',
     ];
     public function consultas(){
         return $this->belongsToMany(Consulta::class, 'consultas_enfermedades', 'con_id','enf_id');

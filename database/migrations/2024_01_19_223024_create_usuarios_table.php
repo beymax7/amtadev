@@ -27,7 +27,6 @@ return new class extends Migration
             $table->boolean('estado')->default(false);
             $table->string('registro')->nullable();
             $table->timestamps();
-
         });
     }
 

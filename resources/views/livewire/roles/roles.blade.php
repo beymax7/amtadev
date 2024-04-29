@@ -1,120 +1,153 @@
 <div>
     {{-- boton para crear  y busqueda --}}
     <div class="px-6 py-4 flex items-center justify-between">
-        <x-input class="w-1/4 mr-2" placeholder="Buscar" wire:model.live="search" />
+        <x-wire.input right-icon="search-circle" class="w-1/4 mr-2" placeholder="Buscar" wire:model.live="search" />
 
         <x-wire.button wire:click="$set('openCrear', true)" sky label="Añadir Roles" icon="plus" class="ml-2" />
     </div>
 
     {{-- table --}}
     @if ($rols->count())
-
-        <table class="min-w-full divide-y divide-gray-200 overflow-x-auto table-fixed">
-            <thead class="bg-gray-50">
-                <tr>
-
-                    <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Actions
-                    </th>
-
-                    <th scope="col"
-                        class=" w-24 cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click="order ('id')">
-                        ID
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click="order ('nombre')">
-                        Nombre
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click = "order ('descripcion')">
-                        Descripción
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Estado
-                        {{-- icono de tabla --}}
-                        {{-- <i class="fas fa-sort float-right mt-1"></i> --}}
-                    </th>
-
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Registrado
-                        {{-- icono de tabla --}}
-                        {{-- <i class="fas fa-sort float-right mt-1"></i> --}}
-                    </th>
-
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @foreach ($rols as $rol)
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 overflow-x-auto table-fixed">
+                <thead class="bg-gray-50">
                     <tr>
 
-                        <td>
-                            <x-wire.dropdown align="right" wire:key="rol-{{ $rol->id }}"
-                                style="position: relative; z-index:50;">
-                                <x-slot name="trigger">
-                                    <x-wire.button outline sky label="Options" icon="chevron-down" />
-                                </x-slot>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Acciones</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                </svg>
+                            </span>
+                        </th>
 
-                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $rol->id }})"
-                                    label="Editar" />
-                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $rol->id }})"
-                                    label="Eliminar" />
-                            </x-wire.dropdown>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">ID</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i>
+                                </svg>
+                            </span>
+                        </th>
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $rol->id }}
-                            </div>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Nombre</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i>
+                                </svg>
+                            </span>
+                        </th>
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $rol->nombre }}
-                            </div>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Descripción</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i>
+                                </svg>
+                            </span>
+                        </th>
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $rol->descripcion }}
-                            </div>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Estado</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i>
+                                </svg>
+                            </span>
+                        </th>
 
-                        <td class="px-6 py-4">
-
-                            <div class="text-sm text-gray-900">
-                                @if ($rol->estado == 0)
-                                    <x-wire.badge flat positive label="Activo" />
-                                @else
-                                    <x-wire.badge flat negative label="Inactivo" />
-                                @endif
-                            </div>
-
-                        </td>
-
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $rol->registro }}
-                            </div>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Registrado</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i>
+                                </svg>
+                            </span>
+                        </th>
 
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach ($rols as $rol)
+                        <tr>
+
+                            <td>
+                                <div class="ml-6">
+                                    <x-wire.dropdown align="right" wire:key="rol-{{ $rol->id }}"
+                                        style="position: relative; z-index:50;">
+                                        <x-slot name="trigger">
+                                            <x-wire.button outline sky label="Options" icon="chevron-down" />
+                                        </x-slot>
+
+                                        <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $rol->id }})"
+                                            label="Editar" />
+                                        <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $rol->id }})"
+                                            label="Eliminar" />
+                                        <x-wire.dropdown.item icon="refresh"
+                                            wire:click="reingresar({{ $rol->id }})" label="Reingresar" />
+                                    </x-wire.dropdown>
+                                </div>
+
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    {{ $rol->id }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    {{ $rol->nombre }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    {{ $rol->descripcion }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+
+                                <div class="text-sm text-gray-900">
+                                    @if ($rol->estado == 1)
+                                        <x-wire.badge flat positive label="Activo" />
+                                    @else
+                                        <x-wire.badge flat negative label="Inactivo" />
+                                    @endif
+                                </div>
+
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    {{ $rol->registro }}
+                                </div>
+                            </td>
+
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @else
         <div class="px-6 py-4">
             No existe ningun Registro
@@ -176,7 +209,7 @@
                     <x-wire.icon name="refresh" class="w-8 h-8" />
                     <h1 class="text-3xl font-semibold text-gray-900 leading-tight">ACTUALIZAR ROLES</h1>
                 </x-wire.badge>
-                
+
                 <div class="grid grid-cols-1 gap-4">
                     <div>
                         <div class="flex items-center">
@@ -200,7 +233,7 @@
                         <div>
                             <x-wire.button class="font-bold dark:text-white" flat label="Cancelar" icon="x"
                                 wire:click="resetMoldal" />
-                            <x-wire.button class="font-bold dark:text-white" primary  type="submit" icon="save"
+                            <x-wire.button class="font-bold dark:text-white" primary type="submit" icon="save"
                                 label="Guardar" />
                         </div>
                     </div>

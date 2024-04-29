@@ -85,11 +85,11 @@ class Institucion extends Component
             'tipos_institucions_id.*' => 'Seleccione .',
         ]);
 
-        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
 
         Institucions::create(
             $this->only(['nombre', 'direccion', 'telefono', 'red']) + [
-                'estado' => 0,
+                'estado' => 1,
                 'registro' => Auth::user()->usuario,
                 'tipos_institucions_id' => $this->tipos_institucions_id,
             ]
@@ -161,14 +161,14 @@ class Institucion extends Component
 
     public function destroy($instId)
     {   
-        $inst = Institucions::where('id', $instId)->update(['estado' => '1']);
+        $inst = Institucions::where('id', $instId)->update(['estado' => '0']);
         $this->institucion = Institucions::all();
     }
 
     public function reingresar($instId)
     {
 
-        $inst = Institucions::where('id', $instId)->update(['estado' => '0']);
+        $inst = Institucions::where('id', $instId)->update(['estado' => '1']);
         $this->institucion = Institucions::all();
     }
 

@@ -80,13 +80,13 @@ class TipoInstitucion extends Component
             'descripcion.*' => 'Ingrese una descripción válida.',
         ]);
 
-        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
 
         Tipos_institucions::create([
             'nombre' => $this->nombre,
             'descripcion' => $this->descripcion,
             'registro' => Auth::user()->usuario,
-            'estado' => 0, // El valor mapeado
+            'estado' => 1, // El valor mapeado
 
         ]);
         $this->reset(['nombre', 'descripcion','openCrear']);
@@ -128,11 +128,18 @@ class TipoInstitucion extends Component
     }
 
     public function destroy($instId)
-    {
-        $inst = Tipos_institucions::find($instId);
-        $inst->delete();
+    {   
+        $inst = Tipos_institucions::where('id', $instId)->update(['estado' => '0']);
         $this->instituciones = Tipos_institucions::all();
     }
+
+    public function reingresar($instId)
+    {
+
+        $inst = Tipos_institucions::where('id', $instId)->update(['estado' => '1']);
+        $this->instituciones = Tipos_institucions::all();
+    }
+
 
     public function render()
     {

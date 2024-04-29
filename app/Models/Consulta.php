@@ -15,7 +15,7 @@ class Consulta extends Model
         'observaciones',
         'fecha_consulta',
         'estado',
-        'registrado',
+        'registro',
         'usuario_id'
     ];
 

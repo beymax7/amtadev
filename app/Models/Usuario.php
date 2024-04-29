@@ -28,20 +28,11 @@ class Usuario extends Model
     {
         return $this->hasMany(Medicamento::class);
     }
-    public function decesos()
-    {
-        return $this->hasMany(Deceso::class);
-    }
-
     public function usuarios_Roles()
     {
         return $this->hasMany(Usuario_Rol::class,'usuarios_id');
     }
 
-    public function historiales_clinicos()
-    {
-        return $this->hasMany(HistorialClinico::class);
-    }
     public function consultas()
     {
         return $this->hasMany(Consulta::class);

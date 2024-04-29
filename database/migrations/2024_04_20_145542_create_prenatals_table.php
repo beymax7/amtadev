@@ -20,11 +20,12 @@ return new class extends Migration
             $table->boolean('control_madre')->nullable();
             $table->boolean('deceso_nacido')->nullable();
             $table->boolean('deceso_madre')->nullable();
-            $table->boolean('estado')->nullable();
             $table->boolean('ref_cont')->nullable();
             $table->boolean('prevencion')->nullable();
             $table->date('fecha_consulta')->nullable();
             $table->text('observaciones')->nullable();
+            $table->boolean('estado')->nullable();
+            $table->string('registro')->nullable();
 
             $table->foreignId('usuario_id')
             ->constrained()

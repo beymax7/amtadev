@@ -28,154 +28,200 @@
     </div>
     {{-- boton para crear  y busqueda --}}
     <div class="px-6 py-4 flex items-center">
-        <x-input class="w-1/4 mr-1" placeholder="Buscar" wire:model.live="search" />
+        <x-wire.input right-icon="search-circle" class="w-1/4 mr-2" placeholder="Buscar ej. 9534439"
+            wire:model.live="search" />
+        {{-- <x-input class="w-1/4 mr-2" placeholder="Buscar" wire:model.live="search" /> --}}
+
         <x-wire.button outline sky label="Sky" wire:click="$set('openCrear', true)" sky label="Nuevo Paciente"
             icon="user-add" class="ml-2" />
-        {{-- <x-wire.button outline sky label="Sky" wire:click="$set('openConsulta', true) info label="Consulta "
-            icon="clipboard-list" class="ml-2" /> --}}
-        {{-- <x-wire.button outline sky label="Sky" wire:click="$set('openCrear', true)" info label="Historial Clínico"
-            icon="clipboard" class="ml-2" /> --}}
-        {{-- <x-wire.button outline negative label="Negative" wire:click="$set('openDeceso', true)" info label="Deceso"
-            icon="user-remove" class="ml-2" /> --}}
-        {{-- <x-wire.button wire:click="$set('openCrear', true)" info label="Añadir Paciente" icon="user-add" class="ml-2" /> --}}
     </div>
 
     {{-- table --}}
     @if ($pacientes->count())
-
-        <table class="min-w-full divide-y divide-gray-200 overflow-x-auto table-fixed">
-            <thead class="bg-gray-50">
-                <tr>
-
-                    <th scope="col"
-                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Acciones
-                    </th>
-
-                    <th scope="col"
-                        class=" w-24 cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click="order ('id')">
-                        ID
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click="order ('nombre')">
-                        Nombre
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click = "order ('ap_paterno')">
-                        Paterno
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        wire:click = "order ('ap_materno')">
-                        Materno
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Registrado
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-
-                    <th scope="col"
-                        class="cursor-pointer px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Estado
-                        {{-- icono de tabla --}}
-                        <i class="fas fa-sort float-right mt-1"></i>
-                    </th>
-
-                </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
-                @foreach ($paciente10 as $paciente)
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 overflow-x-auto table-fixed">
+                <thead class="bg-gray-50">
                     <tr>
 
-                        <td>
-                            <x-wire.dropdown align="right" wire:key="paciente-{{ $paciente->id }}"
-                                style="position: relative; z-index:50;">
-                                <x-slot name="trigger">
-                                    <x-wire.button outline sky label="Opciones" icon="chevron-down" />
-                                </x-slot>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Acciones</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                </svg>
+                            </span>
+                        </th>
 
-                                <x-wire.dropdown.item icon="clipboard-check"
-                                    wire:click="$set('openConsulta', true, {{ $paciente->id }} )" label="Registro 1" />
-                                    <h1>{{ $paciente->id }}</h1>
-                                <x-wire.dropdown.item icon="clipboard"
-                                    wire:click="$set('openPrenatal', true, {{ $paciente->id }} )" label="Registro 2" />
-                                <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $paciente->id }})"
-                                    label="Editar Paciente" />
-                                <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $paciente->id }})"
-                                    label="Eliminar" />
-                            </x-wire.dropdown>
-                        </td>
+                        {{-- <th scope="col"
+                            class="px-6 py-2text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Acciones
+                        </th> --}}
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $paciente->id }}
-                            </div>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Nª</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i>
+                                </svg>
+                            </span>
+                        </th>
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $paciente->nombre }}
-                            </div>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            wire:click="order ('nombre')">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Nombre</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i>
+                                </svg>
+                            </span>
+                        </th>
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $paciente->ap_paterno }}
-                            </div>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Paterno</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i>
+                                </svg>
+                            </span>
+                        </th>
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $paciente->ap_materno }}
-                            </div>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">CI</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i>
+                                </svg>
+                            </span>
+                        </th>
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                {{ $paciente->registro }}
-                            </div>
-                        </td>
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Registrado</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i><!-- Icono SVG -->
+                                </svg>
+                            </span>
+                        </th>
 
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900">
-                                @if ($paciente->estado == 0)
-                                    <x-wire.badge flat positive label="Activo" />
-                                @else
-                                    <x-wire.badge flat negative label="Inactivo" />
-                                @endif
-
-                            </div>
-                        </td>
-
+                        <th scope="col"
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <span class="flex items-center">
+                                <span class="font-bold  text-black">Estado</span>
+                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
+                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <i class="fas fa-sort float-right mt-1"></i><!-- Icono SVG -->
+                                </svg>
+                            </span>
+                        </th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {{-- NUMERO --}}
+                    @php
+                        $counter = 1;
+                    @endphp
+                    @foreach ($pacientes as $paciente)
+                        <tr>
+
+                            <td>
+                                <div class="ml-6">
+                                    <x-wire.dropdown align="right" wire:key="paciente-{{ $paciente->id }}"
+                                        style="position: relative; z-index:50;">
+                                        <x-slot name="trigger">
+                                            <x-wire.button outline sky label="Opciones" icon="dots-vertical" />
+                                        </x-slot>
+
+                                        <x-wire.dropdown.item icon="clipboard-check"
+                                            wire:click="OpenConsultaSet({{ $paciente->id }})" label="Consulta" />
+
+                                        <x-wire.dropdown.item icon="clipboard"
+                                            wire:click="OpenPrenatalSet({{ $paciente->id }})" label="Embarazo" />
+
+                                        <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $paciente->id }})"
+                                            label="Editar Paciente" />
+
+                                        <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $paciente->id }})"
+                                            label="Eliminar" />
+
+                                        <x-wire.dropdown.item icon="refresh"
+                                            wire:click="reingresar({{ $paciente->id }})" label="Reingresar" />
+                                    </x-wire.dropdown>
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm -gray-900 font-bold text-black">
+                                    {{ $counter++ }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    {{ $paciente->nombre }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    {{ $paciente->ap_paterno }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    {{ $paciente->ci }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    {{ $paciente->registro }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    @if ($paciente->estado == 1)
+                                        <x-wire.badge flat positive label="Activo" />
+                                    @else
+                                        <x-wire.badge flat negative label="Inactivo" />
+                                    @endif
+
+                                </div>
+                            </td>
+
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     @else
-        <div class="px-6 py-4">
-            No existe ningun Registro
+        <div class="flex items-center justify-center h-full">
+            <div class="px-6 py-4">
+                <x-wire.badge lg icon="x" negative label="No existe Paciente" iconSize="lg" textSize="lg" />
+            </div>
         </div>
     @endif
     {{-- end table --}}
 
     {{-- paginacion --}}
-    <div class="mb-4">
+    <div class="mb-4 ml-6 mr-6">
         {{ $pacientes->links() }}
     </div>
 
@@ -262,7 +308,7 @@
                             <x-wire.icon name="badge-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Género</label>
                         </div>
-                        <x-wire.select placeholder="Masculino/Femenino" :options="['0' => 'Masculino', '1' => 'Femenino']" wire:model="genero" />
+                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']" wire:model="genero" />
                     </div>
 
                     <div>
@@ -379,7 +425,7 @@
                             <x-wire.icon name="badge-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Género</label>
                         </div>
-                        <x-wire.select placeholder="Masculino/Femenino" :options="['0' => 'Masculino', '1' => 'Femenino']"
+                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']"
                             wire:model="pacienteEdit.genero" />
                     </div>
 
@@ -427,6 +473,68 @@
                     </h1>
                 </x-wire.badge>
 
+                {{-- Recuperar los datos del paciente con el ID especificado --}}
+                @php
+                    $paciente = $paciente10->firstWhere('id', $pacienteid);
+                @endphp
+
+                @if ($paciente)
+                    <div class="flex justify-center">
+                        <h1 class="text-3xl font-semibold text-gray-900 leading-tight">Datos del Paciente</h1>
+                    </div>
+                    <x-wire.card>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Nombre: </div>
+                                    <div class="ml-2">{{ $paciente->nombre }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Apellido Paterno: </div>
+                                    <div class="ml-2">{{ $paciente->ap_paterno }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Apellido Materno: </div>
+                                    <div class="ml-2">{{ $paciente->ap_materno }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Carnet de Identidad: </div>
+                                    <div class="ml-2">{{ $paciente->ci }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Fecha de Nacimiento: </div>
+                                    <div class="ml-2">{{ $paciente->nacimiento }}</div>
+                                </div>
+
+                            </div>
+                            <div>
+
+                                <div class="flex items-center">
+                                    <div class="font-bold">Celular: </div>
+                                    <div class="ml-2">{{ $paciente->celular }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Género: </div>
+                                    <div class="ml-2">{{ $paciente->genero == 1 ? 'Masculino' : 'Femenino' }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Dirección: </div>
+                                    <div class="ml-2">{{ $paciente->procedencia }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Profesión: </div>
+                                    <div class="ml-2">{{ $paciente->profesion }}</div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </x-wire.card>
+                @endif
+
+                <div class="flex justify-center">
+                    <h1 class="mt-2 text-3xl font-semibold text-gray-900 leading-tight">Formulario</h1>
+                </div>
+
                 <div class="grid grid-cols-3 gap-4">
 
                     <div>
@@ -434,8 +542,7 @@
                             <x-wire.icon name="clipboard-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Control Prenatal</label>
                         </div>
-                        <x-wire.select placeholder="Selecione" :options="['0' => 'Establecimiento', '1' => 'Domicilio']" wire:model="control_prenatal"
-                            required />
+                        <x-wire.select placeholder="Selecione" :options="['1' => 'Establecimiento', '0' => 'Domicilio']" wire:model="control_prenatal" />
                     </div>
 
                     <div>
@@ -443,7 +550,7 @@
                             <x-wire.icon name="office-building" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Parto en Establecimiento</label>
                         </div>
-                        <x-wire.select placeholder="Ninguna opción" :options="['0' => 'nacido vivo', '1' => 'nacido muerto']"
+                        <x-wire.select placeholder="Ninguna opción" :options="['1' => 'nacido vivo', '0' => 'nacido muerto']"
                             wire:model="parto_establecimiento" />
                     </div>
 
@@ -452,7 +559,7 @@
                             <x-wire.icon name="home" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Parto en Domicilio</label>
                         </div>
-                        <x-wire.select placeholder="Ninguna opción" :options="['0' => 'nacido vivo', '1' => 'nacido muerto']" wire:model="parto_domicilio"
+                        <x-wire.select placeholder="Ninguna opción" :options="['1' => 'nacido vivo', '0' => 'nacido muerto']" wire:model="parto_domicilio"
                             wire:model="parto_domicilio" />
                     </div>
 
@@ -461,9 +568,9 @@
                             <x-wire.icon name="clock" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Después Parto</label>
                         </div>
-                        <x-wire.checkbox label="Control del recién nacido vivo" value="0"
+                        <x-wire.checkbox label="Control del recién nacido vivo" value="1"
                             wire:model.defer="control_nacido" />
-                        <x-wire.checkbox label="Control del la madre" value="0"
+                        <x-wire.checkbox label="Control del la madre" value="1"
                             wire:model.defer="control_madre" />
                     </div>
 
@@ -472,8 +579,10 @@
                             <x-wire.icon name="document-add" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Deceso</label>
                         </div>
-                        <x-wire.checkbox label="Recién nacido" value="0" wire:model.defer="deceso_nacido" />
-                        <x-wire.checkbox label="Madre" value="0" wire:model.defer="deceso_madre" />
+                        <x-wire.checkbox label="Recién nacido (hasta 28 días)" value="1"
+                            wire:model.defer="deceso_nacido" />
+                        <x-wire.checkbox label="Madre (hasta 42 días)" value="1"
+                            wire:model.defer="deceso_madre" />
                     </div>
 
                     <div>
@@ -481,7 +590,7 @@
                             <x-wire.icon name="check-circle" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Referncia y Retorno</label>
                         </div>
-                        <x-wire.select placeholder="Ninguna opción" :options="['0' => 'Referencia', '1' => 'Retorno']" wire:model="ref_cont" />
+                        <x-wire.select placeholder="Ninguna opción" :options="['1' => 'Referencia', '0' => 'Retorno']" wire:model="ref_cont" />
                     </div>
 
                     <div>
@@ -489,7 +598,7 @@
                             <x-wire.icon name="information-circle" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Prevención</label>
                         </div>
-                        <x-wire.select placeholder="Ninguna opción" :options="['0' => 'Si', '1' => 'No']" wire:model="prevencion" />
+                        <x-wire.select placeholder="Ninguna opción" :options="['1' => 'Si', '0' => 'No']" wire:model="prevencion" />
                     </div>
 
                     <div>
@@ -503,16 +612,12 @@
 
                     {{-- llamar al usuario_id --}}
 
-                    <div>
-                        <div class="flex items-center">
-                            <x-wire.icon name="identification" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Carnet de Indetida</label>
-                        </div>
-                        <x-wire.select placeholder="CI Paciente" wire:model.defer="usuario_id">
-                            @foreach ($paciente10 as $us)
-                                <x-wire.select.option label="{{ $us->ci }}" value="{{ $us->id }}" />
-                            @endforeach
-                        </x-wire.select>
+                    <div hidden>
+                        {{-- seleciona automaticamente el id del paciente --}}
+                        @if ($pacienteid)
+                            <x-wire.input placeholder="Ej. Flores" value="{{ $pacienteid }}" hidden />
+                        @endif
+
                     </div>
                 </div>
 
@@ -523,9 +628,8 @@
                     </div>
                     <x-wire.textarea
                         placeholder="Escribir en caso que fuera a realizar alguna aclaración Ej. referencia u otro"
-                        wire:model="observaciones" />
+                        wire:model="observaciones" required />
                 </div>
-
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
@@ -544,7 +648,7 @@
     <form wire:submit="saveConsulta">
         {{-- modal --}}
         <x-wire.modal wire:model.defer="openConsulta" max-width="3xl" blur="sm">
-            <h1>{{ $paciente->id }}</h1>
+
             <x-wire.card>
                 {{-- llenado de formulario de Consulta --}}
 
@@ -554,13 +658,73 @@
                     </h1>
                 </x-wire.badge>
 
+                @php
+                    $paciente = $paciente10->firstWhere('id', $pacienteid);
+                @endphp
+
+                @if ($paciente)
+                    <div class="flex justify-center">
+                        <h1 class="text-3xl font-semibold text-gray-900 leading-tight">Datos del Paciente</h1>
+                    </div>
+                    <x-wire.card>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Nombre: </div>
+                                    <div class="ml-2">{{ $paciente->nombre }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Apellido Paterno: </div>
+                                    <div class="ml-2">{{ $paciente->ap_paterno }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Apellido Materno: </div>
+                                    <div class="ml-2">{{ $paciente->ap_materno }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Carnet de Identidad: </div>
+                                    <div class="ml-2">{{ $paciente->ci }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Fecha de Nacimiento: </div>
+                                    <div class="ml-2">{{ $paciente->nacimiento }}</div>
+                                </div>
+
+                            </div>
+                            <div>
+
+                                <div class="flex items-center">
+                                    <div class="font-bold">Celular: </div>
+                                    <div class="ml-2">{{ $paciente->celular }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Género: </div>
+                                    <div class="ml-2">{{ $paciente->genero == 1 ? 'Masculino' : 'Femenino' }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Dirección: </div>
+                                    <div class="ml-2">{{ $paciente->procedencia }}</div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="font-bold">Profesión: </div>
+                                    <div class="ml-2">{{ $paciente->profesion }}</div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </x-wire.card>
+                @endif
+
+                <div class="mt-2 flex justify-center">
+                    <h1 class="text-3xl font-semibold text-gray-900 leading-tight">Formulario</h1>
+                </div>
+
                 <div>
-                    <div class="flex items-center mt-4">
+                    <div class="mt-0 flex items-center">
                         <x-wire.icon name="document-text" class="w-5 h-5 mb-1" solid />
                         <label class="font-bold dark:text-white">Tratamiento</label>
                     </div>
-                    <x-wire.textarea icon="document-text" placeholder="Escriba el tratamiento"
-                        wire:model="tratamiento" required />
+                    <x-wire.textarea placeholder="Escriba el tratamiento" wire:model="tratamiento" required />
                 </div>
 
                 <div class="grid grid-cols-3 gap-4 mt-2">
@@ -569,7 +733,7 @@
                             <x-wire.icon name="check-circle" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Referncia y Retorno</label>
                         </div>
-                        <x-wire.select placeholder="Ninguna opción" :options="['0' => 'Referencia', '1' => 'Retorno']" wire:model="ref_cont" />
+                        <x-wire.select placeholder="Ninguna opción" :options="['1' => 'Referencia', '0' => 'Retorno']" wire:model="ref_cont" />
                     </div>
 
                     <div>
@@ -580,23 +744,12 @@
                         <x-wire.datetime-picker without-time label="" placeholder="Fecha"
                             value="{{ now()->toDateString() }}" disabled />
                     </div>
-                    {{-- llam  ci de pociente --}}
-                    <div>
-                        <div class="flex items-center mt-4">
-                            <x-wire.icon name="identification" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Carnet de Identidad</label>
-                        </div>
-                        {{-- <x-wire.select placeholder="CI Paciente" wire:model.defer="usuario_id" >
-                            @foreach ($paciente10 as $paciente)
-                            <x-wire.select.option label="{{ $paciente->id }}" value="{{ $paciente->id }}" />
-                            @endforeach
-                        </x-wire.select> --}}
-                        
-                            @if ($paciente->id)
-                                <x-wire.input placeholder="Ej. Flores" value="{{ $paciente->id }}" />
-                            @endif
-                        
 
+                    <div hidden>
+                        {{-- seleciona automaticamente el id del paciente --}}
+                        @if ($pacienteid)
+                            <x-wire.input placeholder="Ej. Flores" value="{{ $pacienteid }}" />
+                        @endif
                     </div>
                 </div>
 
@@ -607,7 +760,7 @@
                     </div>
                     <x-wire.textarea icon="document-text"
                         placeholder="Escribir en caso que fuera a realizar alguna aclaración Ej. referencia u otro"
-                        wire:model="observaciones" />
+                        wire:model="observaciones" required />
                 </div>
 
                 <div class="mt-4"></div> <!-- Agregamos un espacio entre los dos cards -->
@@ -628,13 +781,12 @@
                         <div>
                             <x-wire.select wire:model="selectEnfermedades" name="selectEnfermedades[]" multiselect
                                 placeholder="selecione Enfermedades" label="" :async-data="route('api.enfermedad.index')"
-                                option-label="nombre" option-value="id" required />
+                                option-label="nombre" option-value="id" style="height: 50px;" />
                         </div>
                     </div>
                     {{-- muestra enfermedades --}}
 
                 </div>
-                {{-- codigo bueno --}}
 
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
@@ -646,9 +798,8 @@
                         </div>
                     </div>
                 </x-slot>
+
             </x-wire.card>
         </x-wire.modal>
     </form>
-
-
 </div>

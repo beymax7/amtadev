@@ -62,6 +62,8 @@ class Usuarios extends Component
         $genero, $profesion, $name, $email, $password, $registro, $estado, $cargo, $rols, $roles_id = '', $roles,
         $inst, $institucions_id = '', $institucion_id, $emitido;
 
+    public $rolId;
+
     // para resetear la tabla al momento de crear
     public function resetForm()
     {
@@ -142,8 +144,8 @@ class Usuarios extends Component
         ]);
 
         // Mapear el valor del género
-        $generoInt = ($this->genero === 'Masculino') ? 0 : 1;
-        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
+        $generoInt = ($this->genero === 'Masculino') ? 1 : 0;
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
 
         $usuario = Usuario::create([
             'nombre' => $this->nombre,
@@ -155,7 +157,7 @@ class Usuarios extends Component
             'nacimiento' => $this->nacimiento,
             'celular' => $this->celular,
             'genero' => $generoInt, // Usar el valor mapeado
-            'estado' => 0, // El valor mapeado
+            'estado' => 1, // El valor mapeado
             'profesion' => $this->profesion,
             'registro' => Auth::user()->usuario,
         ]);
@@ -183,7 +185,10 @@ class Usuarios extends Component
         ]);
 
         // Actualizar la lista de usuarios después de guardar
-        $this->user = Usuario::all();
+        // Volver a realizar la consulta para obtener los usuarios actualizados
+        $this->user = Usuario::whereHas('usuarios_Roles', function ($query) {
+            $query->where('roles_id', 1);
+        })->get();
     }
 
     // para resetear la paginacion
@@ -210,7 +215,7 @@ class Usuarios extends Component
         $this->usuEdit['emitido'] = $usuario->emitido;
         $this->usuEdit['nacimiento'] = $usuario->nacimiento;
         $this->usuEdit['celular'] = $usuario->celular;
-        $this->usuEdit['genero'] = ($usuario->genero == 0) ? 'Masculino' : 'Femenino';
+        $this->usuEdit['genero'] = ($usuario->genero == 1) ? 'Masculino' : 'Femenino';
         $this->usuEdit['profesion'] = $usuario->profesion;
 
 
@@ -289,7 +294,7 @@ class Usuarios extends Component
         // Verificar si el usuario existe
         if ($usuario) {
             // Mapear el género de cadena a entero
-            $generoInt = ($this->usuEdit['genero'] === 'Masculino') ? 0 : 1;
+            $generoInt = ($this->usuEdit['genero'] === 'Masculino') ? 1 : 0;
 
 
             // Actualizar los datos del usuario
@@ -320,28 +325,37 @@ class Usuarios extends Component
 
             // Resetear los valores del formulario y la variable de control
             $this->reset(['usuEditId', 'usuEdit', 'openEditar']);
-            $this->user = Usuario::all();
+            // Actualizar la lista de usuarios después de guardar
+            // Volver a realizar la consulta para obtener los usuarios actualizados
+            $this->user = Usuario::whereHas('usuarios_Roles', function ($query) {
+                $query->where('roles_id', 1);
+            })->get();
         }
     }
 
-
-    public function destroy($usuId)
+    public function destroy($instId)
     {
-        $usuario = Usuario::find($usuId);
-        if ($usuario) {
-            // Verificar si el usuario tiene una relación con un registro de usuario
-            if ($usuario->user) {
-                $usuario->user->delete(); // Eliminar el registro de usuario
-            }
-            $usuario->delete(); // Eliminar el usuario de la tabla usuarios
-        }
+        $inst = Usuario::where('id', $instId)->update(['estado' => '0']);
+        // Volver a realizar la consulta para obtener los usuarios actualizados
+        $this->user = Usuario::whereHas('usuarios_Roles', function ($query) {
+            $query->where('roles_id', 1);
+        })->get();
+    }
 
-        $this->usuario = Usuario::all();
+    public function reingresar($instId)
+    {
+
+        $inst = Usuario::where('id', $instId)->update(['estado' => '1']);
+        // Volver a realizar la consulta para obtener los usuarios actualizados
+        $this->user = Usuario::whereHas('usuarios_Roles', function ($query) {
+            $query->where('roles_id', 1);
+        })->get();
     }
 
     public function mount()
     {
         // $this->user = User::all();
+
         $this->user = Usuario::whereHas('usuarios_Roles', function ($query) {
             $query->where('roles_id', 1);
         })->get();
@@ -352,10 +366,10 @@ class Usuarios extends Component
 
     public function render()
     {
-        $usuarios = Usuario::where('nombre', 'like', '%' . $this->search . '%')
-            ->orWhere('ap_paterno', 'like', '%' . $this->search . '%')
-            ->orWhere('ap_materno', 'like', '%' . $this->search . '%')
-            ->orWhere('ci', 'like', '%' . $this->search . '%')
+        $usuarios =  Usuario::whereHas('usuarios_Roles', function ($query) {
+            $query->where('roles_id', 1);
+        })
+            ->where('ci', 'like', '%' . $this->search . '%')
             ->orderBy($this->sort, $this->direction)
             ->paginate(10);
         return view('livewire.usuarios.usuarios', compact('usuarios'));

@@ -29,6 +29,17 @@
 <body class="font-sans antialiased" x-data="{
     sidebarOpen: false
 }">
+    
+    {{-- dialogo  --}}
+    <x-wire.dialog />
+    {{-- <x-wire.notifications z-index="z-50" /> --}}
+    {{-- <x-wire.notifications position="top-left" /> --}}
+    {{-- <x-wire.notifications position="top-center" /> --}}
+    {{-- <x-wire.notifications position="top-right" /> this is the default --}}
+    {{-- <x-wire.notifications position="bottom-left" /> --}}
+    {{-- <x-wire.notifications position="bottom-center" /> --}}
+    {{-- <x-wire.notifications position="bottom-right" /> --}}
+    {{-- dialogo  --}}
 
 
     @include('layouts.partials.admin.sidebar')
@@ -46,6 +57,7 @@
     @stack('modals')
 
     @livewireScripts
+
 
 
 </body>

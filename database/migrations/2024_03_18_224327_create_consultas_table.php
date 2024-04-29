@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('observaciones')->nullable();
             $table->date('fecha_consulta')->nullable();
             $table->boolean('estado')->nullable();
-            $table->string('registrado')->nullable();
+            $table->string('registro')->nullable();
             
             $table->timestamps();
             $table->foreignId('usuario_id')

@@ -16,7 +16,7 @@ class Enfermedad extends Component
     public $sort = 'id';
     public $direction = 'desc';
 
-    public $nombre, $descripcion, $open, $enfermedad;
+    public $nombre, $descripcion, $open, $enfermedad, $estado;
     public $enfEditId = '';
 
     public function resetForm()
@@ -54,7 +54,7 @@ class Enfermedad extends Component
 
     public function save()
     {
-
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
         // Validar los campos antes de crear una nueva enfermedad
         $this->validate([
             'nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
@@ -69,7 +69,7 @@ class Enfermedad extends Component
                 'nombre',
                 'descripcion',
             ) + [
-                'estado' => 0,
+                'estado' => 1,
                 'registro' => Auth::user()->usuario,
             ]
         );
@@ -120,6 +120,18 @@ class Enfermedad extends Component
         $this->enfermedad = ModelsEnfermedad::all();
     }
 
+    public function destroy($instId)
+    {
+        $inst = ModelsEnfermedad::where('id', $instId)->update(['estado' => '0']);
+        $this->enfermedad = ModelsEnfermedad::all();
+    }
+
+    public function reingresar($instId)
+    {
+
+        $inst = ModelsEnfermedad::where('id', $instId)->update(['estado' => '1']);
+        $this->enfermedad = ModelsEnfermedad::all();
+    }
 
     public function render()
     {

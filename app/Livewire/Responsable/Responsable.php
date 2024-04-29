@@ -7,6 +7,7 @@ use App\Models\Roles;
 use App\Models\User;
 use App\Models\Usuario;
 use App\Models\Usuario_Rol;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -142,8 +143,8 @@ class Responsable extends Component
         ]);
 
         // Mapear el valor del género
-        $generoInt = ($this->genero === 'Masculino') ? 0 : 1;
-        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
+        $generoInt = ($this->genero === 'Masculino') ? 1 : 0;
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
 
         $usuario = Usuario::create([
             'nombre' => $this->nombre,
@@ -155,7 +156,7 @@ class Responsable extends Component
             'nacimiento' => $this->nacimiento,
             'celular' => $this->celular,
             'genero' => $generoInt, // Usar el valor mapeado
-            'estado' => 0, // El valor mapeado
+            'estado' => 1, // El valor mapeado
             'profesion' => $this->profesion,
             'registro' => Auth::user()->usuario,
         ]);
@@ -183,7 +184,9 @@ class Responsable extends Component
         ]);
 
         // Actualizar la lista de usuarios después de guardar
-        $this->reps = Usuario::all();
+        $this->reps = Usuario::whereHas('usuarios_Roles', function ($query) {
+            $query->where('roles_id', 2);
+        })->get();
     }
 
 
@@ -211,7 +214,7 @@ class Responsable extends Component
         $this->usuEdit['emitido'] = $usuario->emitido;
         $this->usuEdit['nacimiento'] = $usuario->nacimiento;
         $this->usuEdit['celular'] = $usuario->celular;
-        $this->usuEdit['genero'] = ($usuario->genero == 0) ? 'Masculino' : 'Femenino';
+        $this->usuEdit['genero'] = ($usuario->genero == 1) ? 'Masculino' : 'Femenino';
         $this->usuEdit['profesion'] = $usuario->profesion;
 
 
@@ -226,9 +229,6 @@ class Responsable extends Component
             $this->usuEdit['institucions_id'] = $usuarioRol->institucions_id; // Asignar el valor de roles_id
         }
     }
-
-
-
 
     public function update()
     {
@@ -290,7 +290,7 @@ class Responsable extends Component
         // Verificar si el usuario existe
         if ($usuario) {
             // Mapear el género de cadena a entero
-            $generoInt = ($this->usuEdit['genero'] === 'Masculino') ? 0 : 1;
+            $generoInt = ($this->usuEdit['genero'] === 'Masculino') ? 1 : 0;
 
 
             // Actualizar los datos del usuario
@@ -321,7 +321,10 @@ class Responsable extends Component
 
             // Resetear los valores del formulario y la variable de control
             $this->reset(['usuEditId', 'usuEdit', 'openEditar']);
-            $this->reps = Usuario::all();
+            // Actualizar la lista de usuarios después de guardar
+            $this->reps = Usuario::whereHas('usuarios_Roles', function ($query) {
+                $query->where('roles_id', 2);
+            })->get();
         }
     }
 
@@ -337,14 +340,33 @@ class Responsable extends Component
         $this->inst = Institucions::all();
     }
 
+    public function destroy($instId)
+    {
+        $inst = Usuario::where('id', $instId)->update(['estado' => '0']);
+        // Actualizar la lista de usuarios después de guardar
+        $this->reps = Usuario::whereHas('usuarios_Roles', function ($query) {
+            $query->where('roles_id', 2);
+        })->get();
+    }
+
+    public function reingresar($instId)
+    {
+
+        $inst = Usuario::where('id', $instId)->update(['estado' => '1']);
+        // Actualizar la lista de usuarios después de guardar
+        $this->reps = Usuario::whereHas('usuarios_Roles', function ($query) {
+            $query->where('roles_id', 2);
+        })->get();
+    }
+
     public function render()
     {
-        $responsable = Usuario::where('nombre', 'like', '%' . $this->search . '%')
-            ->orWhere('ap_paterno', 'like', '%' . $this->search . '%')
-            ->orWhere('ap_materno', 'like', '%' . $this->search . '%')
-            ->orWhere('ci', 'like', '%' . $this->search . '%')
+        $responsable =  Usuario::whereHas('usuarios_Roles', function ($query) {
+            $query->where('roles_id', 2);
+        })
+            ->where('ci', 'like', '%' . $this->search . '%')
             ->orderBy($this->sort, $this->direction)
-            ->paginate(5);
+            ->paginate(10);
         return view('livewire.responsable.responsable', compact('responsable'));
     }
 }

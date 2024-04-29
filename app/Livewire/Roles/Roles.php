@@ -82,11 +82,11 @@ class Roles extends Component
             'descripcion.*' => 'Ingrese una descripción válida.',
         ]);
 
-        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
 
         ModelsRoles::create(
-            $this->only(['nombre', 'descripcion', 'estado' => 0,])
-                + ['registro' => Auth::user()->usuario]
+            $this->only(['nombre', 'descripcion'])
+                + ['estado' => 1, 'registro' => Auth::user()->usuario]
         );
         $this->reset(['nombre', 'descripcion', 'openCrear']);
         $this->roles = ModelsRoles::all();
@@ -126,10 +126,16 @@ class Roles extends Component
         $this->roles = ModelsRoles::all();
     }
 
-    public function destroy($rolId)
+    public function destroy($instId)
+    {   
+        $inst = ModelsRoles::where('id', $instId)->update(['estado' => '0']);
+        $this->roles = ModelsRoles::all();
+    }
+
+    public function reingresar($instId)
     {
-        $medic = ModelsRoles::find($rolId);
-        $medic->delete();
+
+        $inst = ModelsRoles::where('id', $instId)->update(['estado' => '1']);
         $this->roles = ModelsRoles::all();
     }
 

@@ -15,10 +15,8 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->string('nombre')->nullable();
             $table->string('descripcion')->nullable();
-            $table->date('diagnostico')->nullable();
             $table->boolean('estado')->nullable();
-            $table->string('tratamiento')->nullable();
-            $table->text('notas')->nullable();
+            $table->string('registro')->nullable();
             $table->timestamps();
         });
     }

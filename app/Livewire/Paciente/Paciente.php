@@ -12,9 +12,11 @@ use Livewire\Component;
 // Carbon para la validacion
 use Carbon\Carbon;
 use Livewire\WithPagination;
+use WireUi\Traits\Actions;
 
 class Paciente extends Component
 {
+    use Actions;
     use WithPagination;
     // Resetear la paginación cuando se actualiza la búsqueda
     public function updatingSearch()
@@ -45,12 +47,13 @@ class Paciente extends Component
     public $consulta;
     public $enfermedades;
     // propiedades para consulta
-    public $tratamiento, $ref_cont, $observaciones, $fecha_consulta;
+    public $tratamiento, $ref_cont, $observaciones, $fecha_consulta, $pacienteid;
     // propiedades para prenatal
     public   $control_prenatal, $parto_establecimiento,
         $parto_domicilio, $control_nacido, $control_madre, $deceso_nacido,
         $deceso_madre, $prevencion, $usuario_id;
     // para recuperar  los datos en la tabla
+
     public $pacienteEdit = [
         'category_id' => '',
         'nombre' => '',
@@ -167,7 +170,7 @@ class Paciente extends Component
             'ap_materno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
             'ci' => 'required|numeric|digits_between:6,7',
             'emitido' => 'required',
-            'complemento' => ['required', 'min:2', 'max:2', 'regex:/^[0-9][A-ZÁÉÍÓÚÑ\s]*$/'],
+            // 'complemento' => ['required', 'min:2', 'max:2', 'regex:/^[0-9][A-ZÁÉÍÓÚÑ\s]*$/'],
             'nacimiento' => [
                 'required',
                 'date',
@@ -188,7 +191,7 @@ class Paciente extends Component
             'ap_materno.*' => 'Ingrese un apellido válido.',
             'ci.*' => 'Ingrese un CI válido',
             'emitido.*' => 'Seleccione una opción.',
-            'complemento.*' => 'Complemento no es válido.',
+            // 'complemento.*' => 'Complemento no es válido.',
             'nacimiento.*' => 'La fecha no es válida.',
             'celular.*' => 'Número no válido.',
             'profesion.*' => 'Ingrese una profesión.',
@@ -197,8 +200,8 @@ class Paciente extends Component
         ]);
         //End validadcion
 
-        $estadoInt = ($this->estado === 'Activo') ? 0 : 1; //El estado crea activo por defecto 
-        $generoInt = ($this->genero === 'Masculino') ? 0 : 1;
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 0; //El estado crea activo por defecto 
+        $generoInt = ($this->genero === 'Masculino') ? 1 : 0;
         $paciente = Usuario::create(
             $this->only(
                 'nombre',
@@ -213,7 +216,7 @@ class Paciente extends Component
                 'profesion',
             ) + [
                 'genero' => $generoInt,
-                'estado' => 0,
+                'estado' => 1,
                 'registro' => Auth::user()->usuario,
             ]
         );
@@ -234,7 +237,14 @@ class Paciente extends Component
             'openCrear'
         ]);
 
-        $this->paciente10 = Usuario::all();
+        $this->paciente10 = Usuario::whereDoesntHave('usuarios_Roles')->get();
+
+        // DIALIGO
+        $this->dialog([
+            'title'       => '¡Registro exitoso!',
+            'description' => 'El paciente ha sido registrado correctamente.',
+            'icon'        => 'success'
+        ]);
     }
 
     public function edit($pacienteId)
@@ -316,66 +326,92 @@ class Paciente extends Component
         $this->reset(['pacienteEditId', 'pacienteEdit', 'openEditarPaciente']);
 
         //pedir que refresque 
-        $this->paciente10 = Usuario::all();
+        $this->paciente10 = Usuario::whereDoesntHave('usuarios_Roles')->get();
+
+        // dialog
+        $this->dialog([
+            'title'       => '¡Paciente actualizado!',
+            'description' => 'Paciente se ha actualizado correctamente.',
+            'icon'        => 'success'
+        ]);
     }
 
+    // pasa el parametro id del paciente para que selecione automaticamente
+    public function OpenConsultaSet($pacienteId)
+    {
+        $this->pacienteid = $pacienteId;
+        $this->openConsulta = true;
+    }
     public function saveConsulta()
     {
-        $this->openConsulta = true;
 
         $this->validate([
-            'tratamiento' => ['required', 'min:3', 'max:250', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'tratamiento' => ['nullable', 'min:3', 'max:250', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
             'observaciones' => ['nullable', 'max:250', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9\s.,!?¡¿()-]*$/'],
-            'selectEnfermedades' => ['required', 'array', 'min:1'], // Al menos una enfermedad debe ser seleccionada
+            'selectEnfermedades' => ['nullable'], // Al menos una enfermedad debe ser seleccionada
         ], [
             'tratamiento.required' => 'El tratamiento solo acepta MAYUSCULAS.',
             'tratamiento.max' => 'El tratamiento no puede tener más de 255 caracteres.',
             'observaciones.max' => 'Las observaciones no pueden tener más de 255 caracteres.',
-            'selectEnfermedades.required' => 'Selecciona al menos una enfermedad.',
-            'selectEnfermedades.min' => 'Selecciona al menos una enfermedad.',
+
         ]);
 
 
         // Convertir 'Activo' a un Inactivo
-        $estadoInt = ($this->estado === 'Activo') ? 0 : 1;
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
         // Asignar el valor correcto para ref_cont
-        $ref_cont = ($this->ref_cont === null) ? null : (($this->ref_cont === 'Referencia') ? 0 : 1);
+        $ref_cont = ($this->ref_cont === null) ? null : (($this->ref_cont === 'Referencia') ? 1 : 0);
 
         $consultas = Consulta::create([
             'tratamiento' => $this->tratamiento,
             'ref_cont' => $ref_cont, // Usar el valor asignado correctamente
             'observaciones' => $this->observaciones,
             'fecha_consulta' => now()->toDateString(), // Formato de fecha correcto
-            'estado' => 0,
-            'registrado' => Auth::user()->usuario,
-            'usuario_id' => $this->usuario_id,
+            'estado' => 1,
+            'registro' => Auth::user()->usuario,
+            'usuario_id' => $this->pacienteid,
         ]);
 
         $consultas->enfermedades()->attach($this->selectEnfermedades);
         $this->reset(['selectEnfermedades', 'tratamiento', 'ref_cont', 'observaciones', 'fecha_consulta', 'usuario_id', 'openConsulta']);
-        $this->consulta = Consulta::all();
+        $this->paciente10 = Usuario::whereDoesntHave('usuarios_Roles')->get();
+
+        // dialog
+        $this->dialog([
+            'title'       => 'Registro Creado',
+            'description' => 'El registro del servicio de medicina tradicional se ha creado con éxito.',
+            'icon'        => 'success'
+        ]);
     }
 
+    // pasa el parametro id del paciente para que selecione automaticamente
+    public function OpenPrenatalSet($pacienteId)
+    {
+        $this->pacienteid = $pacienteId;
+        $this->openPrenatal = true;
+    }
     public function savePrenatal()
     {
-        
+
         $this->validate(
             [
-                'observaciones' =>  ['nullable', 'min:3', 'max:250', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],],
+                'observaciones' =>  ['nullable', 'min:3', 'max:250', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            ],
             [
-                'observaciones.max' => 'Las observaciones no valida',]
+                'observaciones.max' => 'Las observaciones no valida',
+            ]
         );
 
-        $estadoInt = ($this->estado === 'Activo') ? 0 : 1; //El estado crea activo por defecto 
-        $control_prenatal = ($this->control_prenatal === 'Establecimiento') ? 0 : 1;
-        $parto_establecimiento = ($this->parto_establecimiento === null) ? null : (($this->parto_establecimiento === 'nacido vivo') ? 0 : 1);
-        $parto_domicilio = ($this->parto_domicilio === null) ? null : (($this->parto_establecimiento === 'nacido vivo') ? 0 : 1);
-        $contro_nacido = ($this->control_nacido) ? 0 : 1;
-        $contro_madre = ($this->control_madre) ? 0 : 1;
-        $deceso_nacido = ($this->deceso_nacido) ? 0 : 1;
-        $deceso_madre = ($this->deceso_madre) ? 0 : 1;
-        $ref_cont = ($this->ref_cont === null) ? null : (($this->ref_cont === 'Referencia') ? 0 : 1);
-        $prevencion = ($this->prevencion === null) ? null : (($this->prevencion === 'Si') ? 0 : 1);
+        $estadoInt = ($this->estado === 'Activo') ? 1 : 0; //El estado crea activo por defecto 
+        $control_prenatal = ($this->control_prenatal === 'Establecimiento') ? 1 : 0;
+        $parto_establecimiento = ($this->parto_establecimiento === null) ? null : (($this->parto_establecimiento === 'nacido vivo') ? 1 : 0);
+        $parto_domicilio = ($this->parto_domicilio === null) ? null : (($this->parto_establecimiento === 'nacido vivo') ? 1 : 0);
+        $contro_nacido = ($this->control_nacido) ? 1 : 0;
+        $contro_madre = ($this->control_madre) ? 1 : 0;
+        $deceso_nacido = ($this->deceso_nacido) ? 1 : 0;
+        $deceso_madre = ($this->deceso_madre) ? 1 : 0;
+        $ref_cont = ($this->ref_cont === null) ? null : (($this->ref_cont === 'Referencia') ? 1 : 0);
+        $prevencion = ($this->prevencion === null) ? null : (($this->prevencion === 'Si') ? 1 : 0);
 
 
         Prenatal::create([
@@ -390,8 +426,8 @@ class Paciente extends Component
             'deceso_madre' => $deceso_madre,
             'ref_cont' => $ref_cont,
             'prevencion' => $prevencion,
-            'usuario_id' => $this->usuario_id,
-            'estado' => 0,
+            'usuario_id' => $this->pacienteid,
+            'estado' => 1,
             'registro' => Auth::user()->usuario,
         ]);
         $this->reset([
@@ -399,19 +435,51 @@ class Paciente extends Component
             'control_madre', 'deceso_nacido', 'deceso_madre', 'ref_cont', 'prevencion', 'openPrenatal'
         ]);
 
-        $this->paciente10 = Usuario::all();
+        $this->paciente10 = Usuario::whereDoesntHave('usuarios_Roles')->get();
+
+        // dialog
+        $this->dialog([
+            'title'       => '¡Registro Exitoso!',
+            'description' => 'El registro se ha creado satisfactoriamente para el control de embarazo, parto, puerperio y recién nacido.',
+            'icon'        => 'success'
+        ]);
     }
 
+    public function destroy($instId)
+    {
+        $inst = Usuario::where('id', $instId)->update(['estado' => '0']);
+        $this->paciente10 = Usuario::whereDoesntHave('usuarios_Roles')->get();
+
+        // Dialogo de confirmación
+        $this->dialog([
+            'title'       => 'Paciente Dado de Baja',
+            'description' => 'El paciente ha sido retirado exitosamente del sistema.',
+            'icon'        => 'success'
+        ]);
+    }
+
+    public function reingresar($instId)
+    {
+
+        $inst = Usuario::where('id', $instId)->update(['estado' => '1']);
+        $this->paciente10 = Usuario::whereDoesntHave('usuarios_Roles')->get();
+
+        // Dialogo de confirmación
+        $this->dialog([
+            'title'       => 'Paciente Reingresado',
+            'description' => '¡Bienvenido de vuelta! El paciente ha sido reinstaurado en el sistema satisfactoriamente.',
+            'icon'        => 'success'
+        ]);
+    }
 
     public function render()
     {
-
-        $pacientes = Usuario::where('nombre', 'like', '%' . $this->search . '%')
-            ->orWhere('ap_paterno', 'like', '%' . $this->search . '%')
-            ->orWhere('ap_materno', 'like', '%' . $this->search . '%')
-            ->orWhere('ci', 'like', '%' . $this->search . '%')
+        // Obtener pacientes que no tienen roles asignados y coinciden con la búsqueda por CI
+        $pacientes = Usuario::whereDoesntHave('usuarios_Roles')
+            ->where('ci', 'like', '%' . $this->search . '%')
             ->orderBy($this->sort, $this->direction)
-            ->paginate(5);
+            ->paginate(10);
+
         return view('livewire.paciente.paciente', compact('pacientes'));
     }
 }
