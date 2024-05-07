@@ -16,10 +16,11 @@ class Roles extends Component
     public $search;
     public $sort = 'id';
     public $direction = 'desc';
+    // 
+    public $nombre;
+    public $descripcion;
+    public $estado;
     public $roles;
-
-
-    public $nombre, $descripcion, $estado;
 
     public $rolEdit = [
         'nombre' => '',
@@ -73,21 +74,23 @@ class Roles extends Component
 
     public function save()
     {
-        // validacion
+        // Validación
         $this->validate([
-            'nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'nombre' => ['required', 'min:3', 'max:50'],
+            'descripcion' => ['required', 'min:5', 'max:100'],
         ], [
             'nombre.*' => 'Ingrese un nombre válido.',
             'descripcion.*' => 'Ingrese una descripción válida.',
         ]);
 
         $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
-
-        ModelsRoles::create(
-            $this->only(['nombre', 'descripcion'])
-                + ['estado' => 1, 'registro' => Auth::user()->usuario]
-        );
+        // Guardar datos en mayúsculas
+        ModelsRoles::create([
+            'nombre' => strtoupper($this->nombre),
+            'descripcion' => strtoupper($this->descripcion),
+            'estado' => 1,
+            'registro' => Auth::user()->usuario
+        ]);
         $this->reset(['nombre', 'descripcion', 'openCrear']);
         $this->roles = ModelsRoles::all();
     }
@@ -108,12 +111,16 @@ class Roles extends Component
     {
         // validacion
         $this->validate([
-            'rolEdit.nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'rolEdit.descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'rolEdit.nombre' => ['required', 'min:3', 'max:50'],
+            'rolEdit.descripcion' => ['required', 'min:5', 'max:100'],
         ], [
             'rolEdit.nombre.*' => 'Ingrese un nombre válido.',
             'rolEdit.descripcion.*' => 'Ingrese una descripción válida.',
         ]);
+
+        // Convertir valores a mayúsculas antes de actualizar
+        $this->rolEdit['nombre'] = strtoupper($this->rolEdit['nombre']);
+        $this->rolEdit['descripcion'] = strtoupper($this->rolEdit['descripcion']);
 
         $rol = ModelsRoles::find($this->rolEditId);
         $rol->update([
@@ -127,7 +134,7 @@ class Roles extends Component
     }
 
     public function destroy($instId)
-    {   
+    {
         $inst = ModelsRoles::where('id', $instId)->update(['estado' => '0']);
         $this->roles = ModelsRoles::all();
     }

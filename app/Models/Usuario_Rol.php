@@ -43,7 +43,7 @@ class Usuario_Rol extends Model implements AuthenticatableContract
     }
     public function rol()
     {
-        return $this->belongsTo(Roles::class);
+        return $this->belongsTo(Roles::class,'roles_id','id');
     }
 
     public function usuario()

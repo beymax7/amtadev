@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Paciente\Paciente;
 use App\Livewire\TipoMedicamento\TipoMedicamento;
 use Illuminate\Support\Facades\Route;
 
@@ -18,56 +19,32 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::middleware([
-    'auth:sanctum',
-    config('jetstream.auth_session'),
-    'verified',
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'),'verified',
 ])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', function () {return view('admin.dashboard');})->name('dashboard');
 
-    Route::get('/tipomedicamento', function () {
-        return view('vista.tipoMedicamento');
-    })->name('tipoMedicamento');
+    Route::get('/tipomedicamento', function () { return view('vista.tipoMedicamento');})->name('tipoMedicamento');
 
-    Route::get('/usuario', function () {
-        return view('vista.usuario');
-    })->name('usuario');
+    Route::get('/usuario', function () { return view('vista.usuario');})->name('usuario');
 
-    Route::get('/roles', function () {
-        return view('vista.roles');
-    })->name('roles');
+    Route::get('/roles', function () { return view('vista.roles');})->name('roles');
 
-    Route::get('/usuarioroles', function () {
-        return view('vista.usuarioroles');
-    })->name('usuarioroles');
+    Route::get('/usuarioroles', function () { return view('vista.usuarioroles');})->name('usuarioroles');
 
-    Route::get('/tipoinstitucion', function () {
-        return view('vista.tipoinstitucion');
-    })->name('tipoinstitucion');
+    Route::get('/tipoinstitucion', function () { return view('vista.tipoinstitucion'); })->name('tipoinstitucion');
 
-    Route::get('/institucion', function () {
-        return view('vista.institucion');
-    })->name('institucion');
+    Route::get('/institucion', function () {return view('vista.institucion');})->name('institucion');
 
-    Route::get('/medicamento', function () {
-        return view('vista.medicamento');
-    })->name('medicamento');
+    Route::get('/medicamento', function () { return view('vista.medicamento');})->name('medicamento');
 
-    Route::get('/paciente', function () {
-        return view('vista.paciente');
-    })->name('paciente');
+    Route::get('/paciente', function () { return view('vista.paciente');})->name('paciente');
 
-    Route::get('/enfermedad', function () {
-        return view('vista.enfermedad');
-    })->name('enfermedad');
+    Route::get('/enfermedad', function () { return view('vista.enfermedad');})->name('enfermedad');
 
-    Route::get('/responsable', function () {
-        return view('vista.responsable');
-    })->name('responsable');
+    Route::get('/responsable', function () { return view('vista.responsable');})->name('responsable');
 
-    Route::get('/prestador', function () {
-        return view('vista.prestador');
-    })->name('prestador');
+    Route::get('/prestador', function () { return view('vista.prestador');})->name('prestador');
+
+    Route::get('/pdf/{id}', [Paciente::class, 'reportePdf'])->name('pdf');
+
 });

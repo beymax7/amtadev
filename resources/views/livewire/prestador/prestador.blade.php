@@ -235,7 +235,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="user" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Nombres</label>
+                            <label class="font-bold dark:text-white">Nombre Completo</label>
                         </div>
                         <x-wire.input placeholder="Ej. Sergio" wire:model="nombre" />
                     </div>
@@ -259,7 +259,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="identification" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Carnet de Identidad</label>
+                            <label class="font-bold dark:text-white">CI</label>
                         </div>
                         <x-wire.input placeholder="Ej. 9845183" wire:model="ci" />
                     </div>
@@ -283,7 +283,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="cake" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Fecha de Nacimiento</label>
+                            <label class="font-bold dark:text-white">Nacimiento</label>
                         </div>
                         <x-wire.datetime-picker without-time placeholder="dd/mm/aaaa" wire:model="nacimiento" />
                     </div>
@@ -348,8 +348,7 @@
 
                 </div>
                 {{-- <div class="mt-4"></div> <!-- Agregamos un espacio entre los dos cards --> --}}
-                <x-wire.card>
-
+                
                     <x-wire.badge rounded flat sky class="ml-64 flex justify-center">
                         <x-wire.icon name="finger-print" class="w-8 h-8" />
                         <h1 class="text-3xl font-semibold text-gray-900 leading-tight">LOGIN</h1>
@@ -360,7 +359,7 @@
                         <div>
                             <div class="flex items-center">
                                 <x-wire.icon name="user-circle" class="w-5 h-5 mb-1" solid />
-                                <label class="font-bold dark:text-white">Nombres de Login</label>
+                                <label class="font-bold dark:text-white">Login</label>
                             </div>
                             <x-wire.input placeholder="Nombre" wire:model="name" />
                         </div>
@@ -381,7 +380,6 @@
                             <x-wire.inputs.password placeholder="Escriba su contraseña" wire:model="password" />
                         </div>
                     </div>
-                </x-wire.card>
 
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">

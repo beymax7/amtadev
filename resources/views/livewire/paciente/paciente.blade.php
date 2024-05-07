@@ -32,10 +32,21 @@
             wire:model.live="search" />
         {{-- <x-input class="w-1/4 mr-2" placeholder="Buscar" wire:model.live="search" /> --}}
 
+        {{-- <x-wire.button class="ml-2 mr-2" outline green icon="document-download" label="Reporte Excel" />
+        <x-wire.button class="ml-2 mr-2" outline green icon="document-report" label="Reporte PDF" /> --}}
+        
         <x-wire.button outline sky label="Sky" wire:click="$set('openCrear', true)" sky label="Nuevo Paciente"
             icon="user-add" class="ml-2" />
     </div>
+    @if ($rol==='ADMINISTRADOR')
+    <h1>admin</h1>
+    @endif
 
+    @if ($rol==='MAYUSCULA')
+    <h1>MAYUSCULA</h1>
+    @endif
+
+    {{-- <h1> {{ $user->rol }} </h1> --}}
     {{-- table --}}
     @if ($pacientes->count())
         <div class="overflow-x-auto">
@@ -153,6 +164,10 @@
                                         <x-wire.dropdown.item icon="clipboard"
                                             wire:click="OpenPrenatalSet({{ $paciente->id }})" label="Embarazo" />
 
+                                        <x-wire.dropdown.item icon="document-report"
+                                            href="{{ route('pdf', ['id' => $paciente->id]) }}">Descargar
+                                            Regitro</x-wire.dropdown.item>
+
                                         <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $paciente->id }})"
                                             label="Editar Paciente" />
 
@@ -217,6 +232,7 @@
                 <x-wire.badge lg icon="x" negative label="No existe Paciente" iconSize="lg" textSize="lg" />
             </div>
         </div>
+
     @endif
     {{-- end table --}}
 
@@ -231,7 +247,7 @@
         <x-wire.modal wire:model.defer="openCrear" max-width="3xl" blur="sm">
             <x-wire.card>
 
-                <x-wire.badge rounded flat sky class="ml-48 flex justify-center">
+                <x-wire.badge rounded flat sky class="flex justify-center ">
                     <x-wire.icon name="database" class="w-8 h-8" />
                     <h1 class="text-3xl font-semibold text-gray-900 leading-tight">DATOS DEL
                         PACIENTE</h1>
@@ -242,7 +258,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="user" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Nombres</label>
+                            <label class="font-bold dark:text-white">Nombres Completo</label>
                         </div>
                         <x-wire.input placeholder="Ej. Sergio" wire:model="nombre" />
                     </div>
@@ -266,7 +282,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="identification" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Carnet de Identidad</label>
+                            <label class="font-bold dark:text-white">CI</label>
                         </div>
                         <x-wire.input placeholder="Ej. 9845183" wire:model="ci" />
                     </div>
@@ -274,9 +290,10 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="identification" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Lugar Emision</label>
+                            <label class="font-bold dark:text-white">Emision</label>
                         </div>
-                        <x-wire.select placeholder="selecione" :options="['LP', 'CB', 'SC', 'BN', 'PD', 'OR', 'PT', 'CH', 'TJ']" wire:model="emitido" />
+                        <x-wire.select placeholder="selecione" :options="['LP', 'CB', 'SC', 'BN', 'PD', 'OR', 'PT', 'CH', 'TJ']"
+                            wire:model="emitido" />
                     </div>
 
                     <div>
@@ -290,7 +307,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="cake" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Fecha de Nacimiento</label>
+                            <label class="font-bold dark:text-white">Nacimiento</label>
                         </div>
                         <x-wire.datetime-picker without-time placeholder="dd/mm/aaaa" wire:model="nacimiento" />
                     </div>
@@ -308,15 +325,17 @@
                             <x-wire.icon name="badge-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Género</label>
                         </div>
-                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']" wire:model="genero" />
+                        <x-wire.select id="genero" placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']"
+                            wire:model="genero" />
                     </div>
 
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="home" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Comunidad/lugar de origen</label>
+                            <label class="font-bold dark:text-white">Dirección</label>
                         </div>
-                        <x-wire.input placeholder="Comunidad, zona, barrio, etc." wire:model="procedencia" />
+                        <x-wire.input id="procedencia" placeholder="Comunidad, zona, barrio, etc."
+                            wire:model="procedencia" />
                     </div>
 
                     <div>
@@ -324,10 +343,11 @@
                             <x-wire.icon name="briefcase" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Profesión</label>
                         </div>
-                        <x-wire.input placeholder="Escriba su ocupación" wire:model="profesion" />
+                        <x-wire.input id="profesion" placeholder="Escriba su ocupación" wire:model="profesion" />
                     </div>
 
                 </div>
+
 
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
@@ -358,7 +378,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="user" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Nombres</label>
+                            <label class="font-bold dark:text-white">Nombres Completo</label>
                         </div>
                         <x-wire.input placeholder="Ej. Sergio" wire:model="pacienteEdit.nombre" />
                     </div>
@@ -382,7 +402,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="identification" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Carnet de Identidad</label>
+                            <label class="font-bold dark:text-white">CI</label>
                         </div>
                         <x-wire.input placeholder="Ej. 9845183" wire:model="pacienteEdit.ci" />
                     </div>
@@ -390,7 +410,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="identification" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Lugar Emision</label>
+                            <label class="font-bold dark:text-white">Emision</label>
                         </div>
                         <x-wire.select placeholder="selecione" :options="['LP', 'CB', 'SC', 'BN', 'PD', 'OR', 'PT', 'CH', 'TJ']" wire:model="pacienteEdit.emitido" />
                     </div>
@@ -406,7 +426,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="cake" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Fecha de Nacimiento</label>
+                            <label class="font-bold dark:text-white">Nacimiento</label>
                         </div>
                         <x-wire.datetime-picker without-time placeholder="dd/mm/aaaa"
                             wire:model="pacienteEdit.nacimiento" />
@@ -432,7 +452,7 @@
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="home" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Comunidad/lugar de origen</label>
+                            <label class="font-bold dark:text-white">Dirección</label>
                         </div>
                         <x-wire.input placeholder="Comunidad, zona, barrio, etc."
                             wire:model="pacienteEdit.procedencia" />
@@ -541,16 +561,21 @@
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="clipboard-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Control Prenatal</label>
+                            <x-wire.icon id="ctrl" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
-                        <x-wire.select placeholder="Selecione" :options="['1' => 'Establecimiento', '0' => 'Domicilio']" wire:model="control_prenatal" />
+                        <x-wire.select id="control_prenatal" placeholder="Selecione" :options="['1' => 'Establecimiento', '0' => 'Domicilio']"
+                            wire:model="control_prenatal" />
                     </div>
 
                     <div>
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="office-building" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Parto en Establecimiento</label>
+                            <x-wire.icon id="opcional1" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
-                        <x-wire.select placeholder="Ninguna opción" :options="['1' => 'nacido vivo', '0' => 'nacido muerto']"
+                        <x-wire.select id="parto_establecimiento" placeholder="Ninguna opción" :options="['1' => 'nacido vivo', '0' => 'nacido muerto']"
                             wire:model="parto_establecimiento" />
                     </div>
 
@@ -558,15 +583,19 @@
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="home" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Parto en Domicilio</label>
+                            <x-wire.icon id="opcional2" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
-                        <x-wire.select placeholder="Ninguna opción" :options="['1' => 'nacido vivo', '0' => 'nacido muerto']" wire:model="parto_domicilio"
-                            wire:model="parto_domicilio" />
+                        <x-wire.select id="parto_domicilio" placeholder="Ninguna opción" :options="['1' => 'nacido vivo', '0' => 'nacido muerto']"
+                            wire:model="parto_domicilio" wire:model="parto_domicilio" />
                     </div>
 
                     <div>
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="clock" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Después Parto</label>
+                            <x-wire.icon id="opcional" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
                         <x-wire.checkbox label="Control del recién nacido vivo" value="1"
                             wire:model.defer="control_nacido" />
@@ -578,6 +607,8 @@
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="document-add" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Deceso</label>
+                            <x-wire.icon id="muerte" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
                         <x-wire.checkbox label="Recién nacido (hasta 28 días)" value="1"
                             wire:model.defer="deceso_nacido" />
@@ -589,22 +620,30 @@
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="check-circle" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Referncia y Retorno</label>
+                            <x-wire.icon id="ref" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
-                        <x-wire.select placeholder="Ninguna opción" :options="['1' => 'Referencia', '0' => 'Retorno']" wire:model="ref_cont" />
+                        <x-wire.select id="ref_cont" placeholder="Ninguna opción" :options="['1' => 'Referencia', '0' => 'Retorno']"
+                            wire:model="ref_cont" />
                     </div>
 
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="information-circle" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Prevención</label>
+                            <x-wire.icon id="prev" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
-                        <x-wire.select placeholder="Ninguna opción" :options="['1' => 'Si', '0' => 'No']" wire:model="prevencion" />
+                        <x-wire.select id="prevencion" placeholder="Ninguna opción" :options="['1' => 'Si', '0' => 'No']"
+                            wire:model="prevencion" />
                     </div>
 
                     <div>
                         <div class="flex items-center">
                             <x-wire.icon name="calendar" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Fecha Consulta</label>
+                            <x-wire.icon id="fecha" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
                         <x-wire.datetime-picker without-time placeholder="dd/mm/yyyy"
                             value="{{ now()->toDateString() }}" disabled />
@@ -625,8 +664,10 @@
                     <div class="flex items-center mt-4">
                         <x-wire.icon name="document-text" class="w-5 h-5 mb-1" solid />
                         <label class="font-bold dark:text-white">Observaciones</label>
+                        <x-wire.icon id="obs" name="question-mark-circle"
+                            class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                     </div>
-                    <x-wire.textarea
+                    <x-wire.textarea id="observaciones"
                         placeholder="Escribir en caso que fuera a realizar alguna aclaración Ej. referencia u otro"
                         wire:model="observaciones" required />
                 </div>
@@ -723,6 +764,8 @@
                     <div class="mt-0 flex items-center">
                         <x-wire.icon name="document-text" class="w-5 h-5 mb-1" solid />
                         <label class="font-bold dark:text-white">Tratamiento</label>
+                        <x-wire.icon id="tra" name="question-mark-circle"
+                            class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                     </div>
                     <x-wire.textarea placeholder="Escriba el tratamiento" wire:model="tratamiento" required />
                 </div>
@@ -732,6 +775,8 @@
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="check-circle" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Referncia y Retorno</label>
+                            <x-wire.icon id="ref" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
                         <x-wire.select placeholder="Ninguna opción" :options="['1' => 'Referencia', '0' => 'Retorno']" wire:model="ref_cont" />
                     </div>
@@ -740,6 +785,8 @@
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="calendar" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Fecha de Consulta</label>
+                            <x-wire.icon id="fecha" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
                         <x-wire.datetime-picker without-time label="" placeholder="Fecha"
                             value="{{ now()->toDateString() }}" disabled />
@@ -753,19 +800,7 @@
                     </div>
                 </div>
 
-                <div>
-                    <div class="flex items-center mt-4">
-                        <x-wire.icon name="document-text" class="w-5 h-5 mb-1" solid />
-                        <label class="font-bold dark:text-white">Observaciónes</label>
-                    </div>
-                    <x-wire.textarea icon="document-text"
-                        placeholder="Escribir en caso que fuera a realizar alguna aclaración Ej. referencia u otro"
-                        wire:model="observaciones" required />
-                </div>
-
-                <div class="mt-4"></div> <!-- Agregamos un espacio entre los dos cards -->
-
-                <x-wire.badge rounded flat sky class="ml-30 flex justify-center">
+                <x-wire.badge rounded flat sky class="ml-30 flex justify-center mt-4">
                     <x-wire.icon name="collection" class="w-8 h-8" />
                     <h1 class="text-3xl font-semibold text-gray-900 leading-tight">ENFERMEDADES</h1>
                 </x-wire.badge>
@@ -777,6 +812,8 @@
                         <div class="flex items-center">
                             <x-wire.icon name="document-text" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Enfermedades o Dolencia</label>
+                            <x-wire.icon id="enf" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
                         <div>
                             <x-wire.select wire:model="selectEnfermedades" name="selectEnfermedades[]" multiselect
@@ -784,7 +821,18 @@
                                 option-label="nombre" option-value="id" style="height: 50px;" />
                         </div>
                     </div>
-                    {{-- muestra enfermedades --}}
+
+                    <div>
+                        <div class="flex items-center mt-4">
+                            <x-wire.icon name="document-text" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Observaciónes</label>
+                            <x-wire.icon id="obs" name="question-mark-circle"
+                                class="w-5 h-5 mb-1 ml-1 text-blue-500" />
+                        </div>
+                        <x-wire.textarea icon="document-text"
+                            placeholder="Escribir en caso que fuera a realizar alguna aclaración Ej. referencia u otro"
+                            wire:model="observaciones" />
+                    </div>
 
                 </div>
 
@@ -802,4 +850,55 @@
             </x-wire.card>
         </x-wire.modal>
     </form>
+
+    {{-- toolptips --}}
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script>
+    {{-- tooltips --}}
+    <script>
+        tippy('#ref', {
+            content: 'Opcional: Registro de pacientes remitidos entre establecimientos de salud.'
+        });
+
+        tippy('#fecha', {
+            content: 'Fecha autocompletada automáticamente por el sistema.'
+        });
+
+        tippy('#obs', {
+            content: 'Opcional: Aclaraciones adicionales, como detalles sobre referencias u otros'
+        });
+
+        tippy('#tra', {
+            content: 'Registro del tratamiento o acciones terapéuticas recibidas por el paciente.'
+        });
+
+        tippy('#enf', {
+            content: 'Opcional: Nombre de la enfermedad por la que el paciente busca atención médica.'
+        });
+
+        tippy('#ctrl', {
+            content: 'Registro del control médico realizado a la embarazada en establecimientos de salud o domicilio.'
+        });
+
+        tippy('#opcional1', {
+            content: 'Opcional: Marque si el parto fue atendido en un establecimiento de salud.'
+        });
+
+        tippy('#opcional2', {
+            content: 'Opcional: Marque si el parto fue atendido en domicilio.'
+        });
+
+        tippy('#opcional', {
+            content: 'Opcional: Marque si el primer control se recibió dentro de los 2 días.'
+        });
+
+        tippy('#muerte', {
+            content: 'Opcional: Marque si hubo fallecimiento de la madre o del recién nacido.'
+        });
+
+        tippy('#prev', {
+            content: 'Opcional: Registro de actividades individuales de prevención realizadas.'
+        });
+    </script>
+
 </div>

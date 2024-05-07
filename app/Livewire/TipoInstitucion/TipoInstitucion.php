@@ -73,8 +73,8 @@ class TipoInstitucion extends Component
     {   
 
         $this->validate([
-            'nombre' => ['required', 'min:5', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'nombre' => ['required', 'min:5', 'max:50'],
+            'descripcion' => ['required', 'min:5', 'max:100'],
         ], [
             'nombre.*' => 'Ingrese un nombre válido.',
             'descripcion.*' => 'Ingrese una descripción válida.',
@@ -83,8 +83,8 @@ class TipoInstitucion extends Component
         $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
 
         Tipos_institucions::create([
-            'nombre' => $this->nombre,
-            'descripcion' => $this->descripcion,
+            'nombre' => strtoupper ($this->nombre),
+            'descripcion' => strtoupper ($this->descripcion),
             'registro' => Auth::user()->usuario,
             'estado' => 1, // El valor mapeado
 
@@ -109,12 +109,16 @@ class TipoInstitucion extends Component
     {   
         // validacion
         $this->validate([
-            'instEdit.nombre' => ['required', 'min:3', 'max:50', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'instEdit.descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'instEdit.nombre' => ['required', 'min:3', 'max:50'],
+            'instEdit.descripcion' => ['required', 'min:5', 'max:100'],
         ], [
             'instEdit.nombre.*' => 'Ingrese un nombre válido.',
             'instEdit.descripcion.*' => 'Ingrese una descripción válida.',
         ]);
+
+        // convertir valores a máyusculas anted de actulizar
+        $this->instEdit['nombre'] = strtoupper($this->instEdit['nombre']);
+        $this->instEdit['descripcion'] = strtoupper($this->instEdit['descripcion']);
 
         $inst = Tipos_institucions::find($this->instEditId);
         $inst->update([
