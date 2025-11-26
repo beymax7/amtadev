@@ -57,20 +57,22 @@ class Enfermedad extends Component
         $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
         // Validar los campos antes de crear una nueva enfermedad
         $this->validate([
-            'nombre' => ['required', 'min:3', 'max:50'],
-            'descripcion' => ['required', 'min:5', 'max:100'],
+            'nombre' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'descripcion' => ['required', 'min:3', 'max:100', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
         ], [
             'nombre.*' => 'Ingrese un nombre válido.',
             'descripcion.*' => 'Ingrese una descripción válida.',
         ]);
 
-        ModelsEnfermedad::create([
-                'nombre'=> strtoupper($this->nombre),
-                'descripcion'=> strtoupper($this->descripcion),]
-            + [
-                'estado' => 1,
-                'registro' => Auth::user()->usuario,
+        ModelsEnfermedad::create(
+            [
+                'nombre' => mb_strtoupper($this->nombre, 'UTF-8'),
+                'descripcion' => mb_strtoupper($this->descripcion, 'UTF-8'),
             ]
+                + [
+                    'estado' => 1,
+                    'registro' => Auth::user()->usuario,
+                ]
         );
 
         $this->reset([
@@ -100,15 +102,15 @@ class Enfermedad extends Component
 
         // Validar los campos antes de actualizar la enfermedad
         $this->validate([
-            'enfEdit.nombre' => ['required', 'min:3', 'max:50'],
-            'enfEdit.descripcion' => ['required', 'min:5', 'max:100'],
+            'enfEdit.nombre' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ]+$/'],
+            'enfEdit.descripcion' => ['required', 'min:3', 'max:100', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ]+$/'],
         ], [
             'enfEdit.nombre.*' => 'Ingrese un nombre válido.',
             'enfEdit.descripcion.*' => 'Ingrese una descripción válida.',
         ]);
         // Convertir valores a mayúsculas 
-        $this->enfEdit['nombre'] = strtoupper($this->enfEdit['nombre']);
-        $this->enfEdit['descripcion'] = strtoupper($this->enfEdit['descripcion']);
+        $this->enfEdit['nombre'] = mb_strtoupper($this->enfEdit['nombre'], 'UTF-8');
+        $this->enfEdit['descripcion'] = mb_strtoupper($this->enfEdit['descripcion'], 'UTF-8');
 
         $Enfermeda = ModelsEnfermedad::find($this->enfEditId);
 

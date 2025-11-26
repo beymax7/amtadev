@@ -49,8 +49,9 @@ return [
     | you can define the default placeholder view for all components below.
     |
     */
-
-    'lazy_placeholder' => null,
+    // direcion de la carga
+    // 'lazy_placeholder' => 'livewire.placeholders.carga',
+    'lazy_placeholder' => 'null',
 
     /*
     |---------------------------------------------------------------------------

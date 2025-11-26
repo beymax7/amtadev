@@ -1,4 +1,8 @@
 <div>
+    <div class="flex ml-6 mt-2">
+        <img src="{{ asset('img/org1.png') }}" alt="Imagen Administrador" class="w-8 h-8 mr-2">
+        <h2 class="text-2xl font-semibold text-gray-800">Tipo de Institución</h2>
+    </div>
     {{-- boton para crear  y busqueda --}}
     <div class="px-6 py-4 flex items-center justify-between">
         <x-wire.input right-icon="search-circle" class="w-1/4 mr-2" placeholder="Buscar" wire:model.live="search" />
@@ -191,7 +195,7 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button class="font-bold dark:text-white" flat label="Cancelar" icon="x"
+                            <x-wire.button class="font-bold dark:text-white" negative label="Cancelar" icon="x"
                                 wire:click="resetForm" />
                             <x-wire.button class="font-bold dark:text-white" primary type="submit" icon="save"
                                 label="Guardar" />

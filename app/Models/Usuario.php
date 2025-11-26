@@ -23,14 +23,14 @@ class Usuario extends Model
         'estado',
         'registro',
 
-    ]; 
+    ];
     public function medicamentos()
     {
         return $this->hasMany(Medicamento::class);
     }
     public function usuarios_Roles()
     {
-        return $this->hasMany(Usuario_Rol::class,'usuarios_id');
+        return $this->hasMany(Usuario_Rol::class, 'usuarios_id');
     }
 
     public function consultas()
@@ -42,5 +42,15 @@ class Usuario extends Model
     {
         return $this->hasMany(Prenatal::class);
     }
+
+    //query scopes
+    public function scopeFilter($query, $filters )
+    {
+        $query->when($filters['fromDate'] ?? null, function($query, $fromDate){
+            $query->where('created_at', '>=', $fromDate);
+        })->when($filters['toDate'] ?? null, function($query, $toDate){
+            $query->where('created_at', '<=', $toDate);
+        });
+    } 
 
 }

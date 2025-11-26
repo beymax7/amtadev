@@ -16,6 +16,6 @@ class Roles extends Model
     ];
 
     public function usuarios_roles(){
-        return $this->hasMany(Usuario_Rol::class);
+        return $this->hasMany(Usuario_Rol::class, 'roles_id');
     }
 }

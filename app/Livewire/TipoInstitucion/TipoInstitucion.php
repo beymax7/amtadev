@@ -72,9 +72,9 @@ class TipoInstitucion extends Component
     public function save()
     {   
 
-        $this->validate([
-            'nombre' => ['required', 'min:5', 'max:50'],
-            'descripcion' => ['required', 'min:5', 'max:100'],
+        $this->validate([                                           
+            'nombre' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'descripcion' => ['required', 'min:3', 'max:100', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
         ], [
             'nombre.*' => 'Ingrese un nombre válido.',
             'descripcion.*' => 'Ingrese una descripción válida.',
@@ -83,9 +83,9 @@ class TipoInstitucion extends Component
         $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
 
         Tipos_institucions::create([
-            'nombre' => strtoupper ($this->nombre),
-            'descripcion' => strtoupper ($this->descripcion),
-            'registro' => Auth::user()->usuario,
+            'nombre' => mb_strtoupper ($this->nombre, 'UTF-8'),
+            'descripcion' => mb_strtoupper ($this->descripcion, 'UTF-8'),
+            'registro' => Auth::user()->id,
             'estado' => 1, // El valor mapeado
 
         ]);
@@ -109,16 +109,16 @@ class TipoInstitucion extends Component
     {   
         // validacion
         $this->validate([
-            'instEdit.nombre' => ['required', 'min:3', 'max:50'],
-            'instEdit.descripcion' => ['required', 'min:5', 'max:100'],
+            'instEdit.nombre' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'instEdit.descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
         ], [
             'instEdit.nombre.*' => 'Ingrese un nombre válido.',
             'instEdit.descripcion.*' => 'Ingrese una descripción válida.',
         ]);
 
         // convertir valores a máyusculas anted de actulizar
-        $this->instEdit['nombre'] = strtoupper($this->instEdit['nombre']);
-        $this->instEdit['descripcion'] = strtoupper($this->instEdit['descripcion']);
+        $this->instEdit['nombre'] = mb_strtoupper($this->instEdit['nombre'], 'UTF-8');
+        $this->instEdit['descripcion'] = mb_strtoupper($this->instEdit['descripcion'], 'UTF-8');
 
         $inst = Tipos_institucions::find($this->instEditId);
         $inst->update([

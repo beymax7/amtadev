@@ -70,7 +70,7 @@ class TipoMedicamento extends Component
         ]);
 
         // Obtener el usuario autenticado
-        $user = Auth::user();
+        $user = Auth::user()->id;
 
         // Crear un nuevo registro en la tabla ModelsTipoMedicamento
         ModelsTipoMedicamento::create(

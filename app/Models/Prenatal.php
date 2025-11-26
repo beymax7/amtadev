@@ -22,12 +22,19 @@ class Prenatal extends Model
         'fecha_consulta',
         'observaciones',
         'estado',
-        'registrado',
+        'registro',
         'usuario_id'
     ];
 
     public function usuario()
     {
-        return $this->belongsTo(Usuario::class);
+        return $this->belongsTo(Usuario::class, 'usuario_id');
     }
+    
+    // test
+    public function registradoPor()
+    {
+        return $this->belongsTo(Usuario_Rol::class, 'registro');
+    }
+
 }

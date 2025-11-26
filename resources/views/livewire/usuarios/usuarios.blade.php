@@ -1,35 +1,35 @@
 <div>
-    <div class="flex">
 
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-            <x-nav-link href="{{ route('usuario') }}" :active="request()->routeIs('usuario')" wire:navigate>
-                Administrador
-            </x-nav-link>
-        </div>
+    <div class="flex ml-6 mt-2">
+        <img src="{{ asset('img/admin.png') }}" alt="Imagen Administrador" class="w-8 h-8 mr-2">
+        <h2 class="text-2xl font-semibold text-gray-800">ADMINISTRADOR</h2>
+    </div>
 
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-            <x-nav-link href="{{ route('responsable') }}" :active="request()->routeIs('responsable')" wire:navigate>
-                Responsable
-            </x-nav-link>
-        </div>
+    <div class="ml-5 mb-2 flex-col space-y-2">
+        <x-nav-link href="{{ route('usuario') }}" :active="request()->routeIs('usuario')" wire:navigate>
+            <x-wire.badge md teal label="Administrador" right-icon="user-circle" />
+        </x-nav-link>
 
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-            <x-nav-link href="{{ route('prestador') }}" :active="request()->routeIs('prestador')" wire:navigate>
-                Prestador
-            </x-nav-link>
-        </div>
+        <x-nav-link href="{{ route('responsable') }}" :active="request()->routeIs('responsable')" wire:navigate>
 
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-            <x-nav-link href="{{ route('paciente') }}" :active="request()->routeIs('paciente')" wire:navigate>
-                Paciente
-            </x-nav-link>
-        </div>
+            <x-wire.badge md cyan label="Responsable" right-icon="user" />
+        </x-nav-link>
+
+        <x-nav-link href="{{ route('prestador') }}" :active="request()->routeIs('prestador')" wire:navigate>
+
+            <x-wire.badge md blue label="Prestador" right-icon="users" />
+        </x-nav-link>
+
+        <x-nav-link href="{{ route('paciente') }}" :active="request()->routeIs('paciente')" wire:navigate>
+
+            <x-wire.badge md sky label="Paciente" right-icon="user-add" />
+        </x-nav-link>
 
     </div>
     {{-- boton para crear  y busqueda --}}
     <div class="px-6 py-4 flex items-center justify-between">
         <x-wire.input right-icon="search-circle" class="w-1/4 mr-2" placeholder="Buscar ej. 9534439"
-            wire:model.live="search"/>
+            wire:model.live="search" />
 
         <x-wire.button wire:click="$set('openCrear', true)" sky label="Añadir Nuevo" icon="plus" class="ml-2" />
     </div>
@@ -97,30 +97,6 @@
                             </span>
                         </th>
 
-                        {{-- <th scope="col"
-                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            <span class="flex items-center">
-                                <span class="font-bold  text-black">CI</span>
-                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
-                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <i class="fas fa-sort float-right mt-1"></i>
-                                </svg>
-                            </span>
-                        </th>
-
-                        <th scope="col"
-                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            <span class="flex items-center">
-                                <span class="font-bold  text-black">Género</span>
-                                <!-- Ajusta las clases del icono según el icono que estés utilizando -->
-                                <svg class="h-4 w-4 ml-1 text-gray-400" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <i class="fas fa-sort float-right mt-1"></i>
-                                </svg>
-                            </span>
-                        </th> --}}
-
                         <th scope="col"
                             class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             <span class="flex items-center">
@@ -159,8 +135,8 @@
                                             <x-wire.button outline sky label="Options" icon="chevron-down" />
                                         </x-slot>
 
-                                        <x-wire.dropdown.item icon="pencil-alt"
-                                            wire:click="edit( {{ $usuario->id }})" label="Editar" />
+                                        <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $usuario->id }})"
+                                            label="Editar" />
                                         <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $usuario->id }})"
                                             label="Eliminar" />
                                         <x-wire.dropdown.item icon="refresh"
@@ -192,23 +168,6 @@
                                     {{ $usuario->ci }}
                                 </div>
                             </td>
-
-                            {{-- <td class="px-6 py-4">
-                                <div class="text-sm text-gray-900">
-                                    {{ $usuario->ci }}
-                                </div>
-                            </td>
-
-                            <td class="px-6 py-4">
-                                <div class="text-sm text-gray-900">
-                                    @if ($usuario->genero == 1)
-                                        <x-wire.badge squared label="Masculino" />
-                                    @else
-                                        <x-wire.badge squared label="Femenino" />
-                                    @endif
-
-                                </div>
-                            </td> --}}
 
                             <td class="px-6 py-4">
                                 <div class="text-sm text-gray-900">
@@ -329,7 +288,7 @@
                             <x-wire.icon name="badge-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Género</label>
                         </div>
-                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']" wire:model="genero" />
+                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'MASCULINO', '0' => 'FEMENINO']" wire:model="genero" />
                     </div>
 
                     <div>
@@ -414,7 +373,7 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" icon="x" wire:click="resetForm" />
+                            <x-wire.button negative label="Cancelar" icon="x" wire:click="resetForm" />
                             <x-wire.button primary type="submit" icon="save" label="Guardar" />
                         </div>
                     </div>
@@ -506,7 +465,7 @@
                             <x-wire.icon name="badge-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Género</label>
                         </div>
-                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']"
+                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'MASCULINO', '0' => 'FEMENINO']"
                             wire:model="usuEdit.genero" />
                     </div>
 
@@ -621,7 +580,7 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" icon="x"
+                            <x-wire.button negative label="Cancelar" icon="x"
                                 wire:click="$set('openEditar', false)" />
                             <x-wire.button primary type="submit" icon="save" label="Guardar" />
                         </div>

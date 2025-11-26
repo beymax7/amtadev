@@ -92,12 +92,12 @@ class Responsable extends Component
 
         // validaicon
         $this->validate([
-            'nombre' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'ap_paterno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'ap_materno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'nombre' => ['required', 'min:3', 'max:20','regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'ap_paterno' => ['required', 'min:3', 'max:20','regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'ap_materno' => ['required', 'min:3', 'max:20','regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
             'ci' => 'required|numeric|digits_between:6,7',
-            'emitido' => 'required',
-            'complemento' => ['required', 'min:2', 'max:2', 'regex:/^[0-9][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'emitido' =>  ['required','min:2', 'max:2'],
+            'complemento' => ['nullable', 'min:2', 'max:2',  'regex:/^[0-9][a-zA-ZÁÉÍÓÚÑáéíóúñ]$/'],
             'nacimiento' => [
                 'required',
                 'date',
@@ -109,20 +109,20 @@ class Responsable extends Component
                 }
             ],
             'celular' => 'required|numeric|digits:8',
-            'profesion' => ['required', 'min:5', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'profesion' => ['required', 'min:5', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
             'genero' => 'required',
             'name' => ['required', 'min:3', 'max:20'],
-            'email' => ['required', 'email'],
+            // 'email' => ['email'],
             'password' => [
                 'required',
-                'min:8',
-                'max:20',
-                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/'
+                // 'min:8',
+                // 'max:20',
+                // 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/'
             ],
 
-            'cargo' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'roles_id' => 'required',
-            'institucions_id' => 'required',
+            'cargo' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            // 'roles_id' => 'required',
+            // 'institucions_id' => 'required',
         ], [
             'nombre.*' => 'Ingrese un nombre válido.',
             'ap_paterno.*' => 'Ingrese un apellido válido.',
@@ -138,27 +138,27 @@ class Responsable extends Component
             'email.*' => 'Ingrese un gmail.',
             'password.*' => 'Contraseña no es validad.',
             'cargo.*' => 'Ingrese un Cargo.',
-            'roles_id.*' => 'Seleccione una opción.',
-            'institucions_id.*' => 'Seleccione una opción.',
+            // 'roles_id.*' => 'Seleccione una opción.',
+            // 'institucions_id.*' => 'Seleccione una opción.',
         ]);
 
         // Mapear el valor del género
-        $generoInt = ($this->genero === 'Masculino') ? 1 : 0;
-        $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
+        $generoInt = ($this->genero === 'MASCULINO') ? 1 : 0;
+        $estadoInt = ($this->estado === 'FEMENINO') ? 1 : 0;
 
         $usuario = Usuario::create([
-            'nombre' => $this->nombre,
-            'ap_paterno' => $this->ap_paterno,
-            'ap_materno' => $this->ap_materno,
+            'nombre' => mb_strtoupper($this->nombre, 'UTF-8'),
+            'ap_paterno' => mb_strtoupper($this->ap_paterno, 'UTF-8'),
+            'ap_materno' => mb_strtoupper($this->ap_materno, 'UTF-8'),
             'ci' => $this->ci,
-            'complemento' => $this->complemento,
+            'complemento' => mb_strtoupper($this->complemento, 'UTF-8'),
             'emitido' => $this->emitido,
             'nacimiento' => $this->nacimiento,
             'celular' => $this->celular,
             'genero' => $generoInt, // Usar el valor mapeado
             'estado' => 1, // El valor mapeado
-            'profesion' => $this->profesion,
-            'registro' => Auth::user()->usuario,
+            'profesion' => mb_strtoupper($this->profesion, 'UTF-8'),
+            'registro' => Auth::user()->id,
         ]);
 
 
@@ -166,14 +166,14 @@ class Responsable extends Component
             'usuario' => $this->name,
             'password' => bcrypt($this->password),
             // cargo
-            'cargo' => $this->cargo,
+            'cargo' => mb_strtoupper($this->cargo, 'UTF-8'),
             'registro' => Auth::user()->usuario, //////
             // 'estado' => true,
-            'usuarios_id' => $usuario->id,
+            'usuarios_id' =>$usuario->id,
             // rol
-            'roles_id' => $this->roles_id,
-            // intitucion
-            'institucions_id' => $this->institucions_id,
+            'roles_id' => 2,
+            // // intitucion
+            // 'institucions_id' => $this->institucions_id,
         ]);
 
         // Resetear los valores del formulario después de guardar
@@ -214,7 +214,7 @@ class Responsable extends Component
         $this->usuEdit['emitido'] = $usuario->emitido;
         $this->usuEdit['nacimiento'] = $usuario->nacimiento;
         $this->usuEdit['celular'] = $usuario->celular;
-        $this->usuEdit['genero'] = ($usuario->genero == 1) ? 'Masculino' : 'Femenino';
+        $this->usuEdit['genero'] = ($usuario->genero == 1) ? 'MASCULINO' : 'FEMENINO';
         $this->usuEdit['profesion'] = $usuario->profesion;
 
 
@@ -226,7 +226,7 @@ class Responsable extends Component
             $this->usuEdit['password'] = substr($usuarioRol->password, 0, 7);
             $this->usuEdit['cargo'] = $usuarioRol->cargo;
             $this->usuEdit['roles_id'] = $usuarioRol->roles_id; // Asignar el valor de roles_id
-            $this->usuEdit['institucions_id'] = $usuarioRol->institucions_id; // Asignar el valor de roles_id
+            // $this->usuEdit['institucions_id'] = $usuarioRol->institucions_id; // Asignar el valor de roles_id
         }
     }
 
@@ -235,12 +235,12 @@ class Responsable extends Component
 
         // Validaciones
         $this->validate([
-            'usuEdit.nombre' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'usuEdit.ap_paterno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'usuEdit.ap_materno' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'usuEdit.nombre' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'usuEdit.ap_paterno' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'usuEdit.ap_materno' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
             'usuEdit.ci' => 'required|numeric|digits_between:6,7',
-            'usuEdit.emitido' => 'required',
-            'usuEdit.complemento' => ['required', 'min:2', 'max:2', 'regex:/^[0-9][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'usuEdit.emitido' => ['required', 'min:2', 'max:2',],
+            'usuEdit.complemento' => ['nullable', 'min:2', 'max:2', 'regex:/^[0-9][a-zA-ZÁÉÍÓÚÑáéíóúñ]$/'],
             'usuEdit.nacimiento' => [
                 'required',
                 'date',
@@ -252,18 +252,18 @@ class Responsable extends Component
                 }
             ],
             'usuEdit.celular' => 'required|numeric|digits:8',
-            'usuEdit.profesion' => ['required', 'min:5', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
+            'usuEdit.profesion' => ['required', 'min:5', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
             'usuEdit.genero' => 'required',
             'usuEdit.name' => ['required', 'min:3', 'max:20'],
-            'usuEdit.email' => ['required', 'email'],
+            // 'usuEdit.email' => ['required', 'email'],
             'usuEdit.password' => [
                 'nullable',
-                'min:8',
-                'max:20',
-                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/'
+                // 'min:8',
+                // 'max:20',
+                // 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$/'
             ],
-            'usuEdit.cargo' => ['required', 'min:3', 'max:20', 'regex:/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]*$/'],
-            'usuEdit.roles_id' => 'required',
+            'usuEdit.cargo' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            // 'usuEdit.roles_id' => 'required',
             'usuEdit.institucions_id' => 'required',
         ], [
             'usuEdit.nombre.*' => 'Ingrese un nombre válido.',
@@ -280,9 +280,18 @@ class Responsable extends Component
             'usuEdit.email.*' => 'Ingrese un correo electrónico válido.',
             'usuEdit.password.*' => 'La contraseña no es valida.',
             'usuEdit.cargo.*' => 'Ingrese un Cargo.',
-            'usuEdit.roles_id.*' => 'Seleccione una opción.',
-            'usuEdit.institucions_id.*' => 'Seleccione una opción.',
+            // 'usuEdit.roles_id.*' => 'Seleccione una opción.',
+            // 'usuEdit.institucions_id.*' => 'Seleccione una opción.',
         ]);
+        
+        // Convertir valores a mayúsculas antes de actualizar
+        $this->usuEdit['nombre'] = mb_strtoupper($this->usuEdit['nombre'], 'UTF-8');
+        $this->usuEdit['ap_paterno'] = mb_strtoupper($this->usuEdit['ap_paterno'], 'UTF-8');
+        $this->usuEdit['ap_materno'] = mb_strtoupper($this->usuEdit['ap_materno'], 'UTF-8');
+        $this->usuEdit['profesion'] = mb_strtoupper($this->usuEdit['profesion'], 'UTF-8');
+        $this->usuEdit['complemento'] = mb_strtoupper($this->usuEdit['complemento'], 'UTF-8');
+        $this->usuEdit['cargo'] = mb_strtoupper($this->usuEdit['cargo'], 'UTF-8');
+        
 
         // Buscar el usuario por su ID
         $usuario = Usuario::find($this->usuEditId);
@@ -290,9 +299,7 @@ class Responsable extends Component
         // Verificar si el usuario existe
         if ($usuario) {
             // Mapear el género de cadena a entero
-            $generoInt = ($this->usuEdit['genero'] === 'Masculino') ? 1 : 0;
-
-
+            $generoInt = ($this->usuEdit['genero'] === 'MASCULINO') ? 1 : 0;
             // Actualizar los datos del usuario
             $usuario->update([
                 'nombre' => $this->usuEdit['nombre'],
@@ -314,8 +321,8 @@ class Responsable extends Component
                     'usuario' => $this->usuEdit['name'],
                     'password' => bcrypt($this->usuEdit['password']),
                     'cargo' => $this->usuEdit['cargo'],
-                    'roles_id' => $this->usuEdit['roles_id'], // Asignar el valor de roles_id
-                    'institucions_id' => $this->usuEdit['institucions_id'] // Asignar el valor de roles_id
+                    'roles_id' =>2, // Asignar el valor de roles_id
+                    // 'institucions_id' => $this->usuEdit['institucions_id'] // Asignar el valor de roles_id
                 ]
             );
 
@@ -367,6 +374,8 @@ class Responsable extends Component
             ->where('ci', 'like', '%' . $this->search . '%')
             ->orderBy($this->sort, $this->direction)
             ->paginate(10);
-        return view('livewire.responsable.responsable', compact('responsable'));
+
+            $rol = Auth::user()->rol->nombre;
+        return view('livewire.responsable.responsable', compact('responsable', 'rol'));
     }
 }

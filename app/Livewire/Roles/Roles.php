@@ -76,8 +76,8 @@ class Roles extends Component
     {
         // Validación
         $this->validate([
-            'nombre' => ['required', 'min:3', 'max:50'],
-            'descripcion' => ['required', 'min:5', 'max:100'],
+            'nombre' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'descripcion' => ['required', 'min:5', 'max:100', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
         ], [
             'nombre.*' => 'Ingrese un nombre válido.',
             'descripcion.*' => 'Ingrese una descripción válida.',
@@ -89,7 +89,7 @@ class Roles extends Component
             'nombre' => strtoupper($this->nombre),
             'descripcion' => strtoupper($this->descripcion),
             'estado' => 1,
-            'registro' => Auth::user()->usuario
+            'registro' => Auth::user()->id,
         ]);
         $this->reset(['nombre', 'descripcion', 'openCrear']);
         $this->roles = ModelsRoles::all();
@@ -111,8 +111,8 @@ class Roles extends Component
     {
         // validacion
         $this->validate([
-            'rolEdit.nombre' => ['required', 'min:3', 'max:50'],
-            'rolEdit.descripcion' => ['required', 'min:5', 'max:100'],
+            'rolEdit.nombre' => ['required', 'min:3', 'max:20' ,'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'rolEdit.descripcion' => ['required', 'min:5', 'max:100' ,'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
         ], [
             'rolEdit.nombre.*' => 'Ingrese un nombre válido.',
             'rolEdit.descripcion.*' => 'Ingrese una descripción válida.',

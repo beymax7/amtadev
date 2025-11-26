@@ -15,7 +15,7 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->text('tratamiento')->nullable();
             $table->boolean('ref_cont')->nullable();
-            $table->text('observaciones')->nullable();
+            $table->text('observacion')->nullable();
             $table->date('fecha_consulta')->nullable();
             $table->boolean('estado')->nullable();
             $table->string('registro')->nullable();

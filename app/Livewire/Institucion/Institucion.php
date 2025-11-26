@@ -74,8 +74,8 @@ class Institucion extends Component
     {
         // validacion  
         $this->validate([
-            'nombre' => ['required', 'min:3', 'max:50'],
-            'direccion' => ['required', 'min:5', 'max:100'],
+            'nombre' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'direccion' => ['required', 'min:5', 'max:100', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
             'telefono' => ['required', 'numeric', 'digits_between:7,10'],
             'tipos_institucions_id' => ['required', 'exists:tipos_institucions,id'],
         ], [
@@ -88,13 +88,13 @@ class Institucion extends Component
         $estadoInt = ($this->estado === 'Activo') ? 1 : 0;
 
         Institucions::create([
-                'nombre'=> strtoupper($this->nombre), 
-                'direccion'=> strtoupper($this->direccion), 
+                'nombre'=> mb_strtoupper($this->nombre, 'UTF-8'), 
+                'direccion'=> mb_strtoupper($this->direccion, 'UTF-8'), 
                 'telefono'=>$this->telefono, 
                 'red'=>$this->red,] 
                 + [
                 'estado' => 1,
-                'registro' => Auth::user()->usuario,
+                'registro' => Auth::user()->id,
                 'tipos_institucions_id' => $this->tipos_institucions_id,
             ]
         );
@@ -132,8 +132,8 @@ class Institucion extends Component
 
         // Validar los campos antes de actualizar
         $this->validate([
-            'instEdit.nombre' => ['required', 'min:3', 'max:50'],
-            'instEdit.direccion' => ['required', 'min:5', 'max:100'],
+            'instEdit.nombre' => ['required', 'min:3', 'max:20', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
+            'instEdit.direccion' => ['required', 'min:5', 'max:100', 'regex:/^[a-zA-ZÁÉÍÓÚÑáéíóúñ\s]+$/'],
             'instEdit.telefono' => ['required', 'numeric', 'digits_between:7,10'],
             'instEdit.tipos_institucions_id' => ['required'],
         ], [
@@ -143,8 +143,8 @@ class Institucion extends Component
             'instEdit.tipos_institucions_id.*' => 'Seleccione un tipo de institución válido.',
         ]);
         // Convertir valores a mayúsculas antes de actualizar
-        $this->instEdit['nombre'] = strtoupper($this->instEdit['nombre']);
-        $this->instEdit['direccion'] = strtoupper($this->instEdit['direccion']);
+        $this->instEdit['nombre'] = mb_strtoupper($this->instEdit['nombre'], 'UTF-8');
+        $this->instEdit['direccion'] = mb_strtoupper($this->instEdit['direccion'], 'UTF-8');
         
 
         // Buscar la institución por su ID

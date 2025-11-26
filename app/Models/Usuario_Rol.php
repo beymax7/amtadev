@@ -39,7 +39,7 @@ class Usuario_Rol extends Model implements AuthenticatableContract
 
     public function institucion()
     {
-        return $this->belongsTo(Institucions::class);
+        return $this->belongsTo(Institucions::class, 'institucions_id', 'id');
     }
     public function rol()
     {
@@ -48,11 +48,13 @@ class Usuario_Rol extends Model implements AuthenticatableContract
 
     public function usuario()
     {
-        return $this->belongsTo(Usuario::class);
+        return $this->belongsTo(Usuario::class, 'usuarios_id', 'id');
     }
-
-
-    
+    // test
+    public function prenatals()
+    {
+        return $this->hasMany(Prenatal::class, 'registro', 'id');
+    }
 
 }
 

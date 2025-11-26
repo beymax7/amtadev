@@ -1,30 +1,32 @@
 <div>
-    <div class="flex">
 
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+    <div class="flex ml-6 mt-2">
+        <img src="{{ asset('img/paciente.png') }}" alt="Imagen Administrador" class="w-8 h-8">
+        <h2 class="text-2xl font-semibold text-gray-800">RESPONSABLE</h2>
+    </div>
+
+    <div class="ml-5 mb-2 flex-col space-y-2">
+        @if ($rol === 'ADMINISTRADOR' || $rol === 'RESPONSABLE')
+            @if ($rol === 'ADMINISTRADOR')
             <x-nav-link href="{{ route('usuario') }}" :active="request()->routeIs('usuario')" wire:navigate>
-                Administrador
+                <x-wire.badge md teal label="Administrador" right-icon="user-circle" />
             </x-nav-link>
-        </div>
-
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+            @endif
             <x-nav-link href="{{ route('responsable') }}" :active="request()->routeIs('responsable')" wire:navigate>
-                Responsable
+                    
+                <x-wire.badge md cyan label="Responsable" right-icon="user"/>
             </x-nav-link>
-        </div>
 
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
             <x-nav-link href="{{ route('prestador') }}" :active="request()->routeIs('prestador')" wire:navigate>
-                Prestador
+                    
+                <x-wire.badge md blue label="Prestador" right-icon="users"/>
             </x-nav-link>
-        </div>
 
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
             <x-nav-link href="{{ route('paciente') }}" :active="request()->routeIs('paciente')" wire:navigate>
-                Paciente
+                    
+                <x-wire.badge md sky label="Paciente" right-icon="user-add"/>
             </x-nav-link>
-        </div>
-
+        @endif
     </div>
     {{-- boton para crear  y busqueda --}}
     <div class="px-6 py-4 flex items-center justify-between">
@@ -153,10 +155,13 @@
 
                                         <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $usuario->id }})"
                                             label="Editar" />
-                                        <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $usuario->id }})"
-                                            label="Eliminar" />
-                                        <x-wire.dropdown.item icon="refresh"
-                                            wire:click="reingresar({{ $usuario->id }})" label="Reingresar" />
+                                        @if ($rol === 'ADMINISTRADOR')
+                                            <x-wire.dropdown.item icon="trash"
+                                                wire:click="destroy({{ $usuario->id }})" label="Eliminar" />
+
+                                            <x-wire.dropdown.item icon="refresh"
+                                                wire:click="reingresar({{ $usuario->id }})" label="Reingresar" />
+                                        @endif
                                     </x-wire.dropdown>
                                 </div>
 
@@ -195,9 +200,9 @@
                             <td class="px-6 py-4">
                                 <div class="text-sm text-gray-900">
                                     @if ($usuario->genero == 1)
-                                        <x-wire.badge squared label="Masculino" />
+                                        <x-wire.badge squared label="MASCULINO" />
                                     @else
-                                        <x-wire.badge squared label="Femenino" />
+                                        <x-wire.badge squared label="FEMENINO" />
                                     @endif
 
                                 </div>
@@ -315,7 +320,7 @@
                             <x-wire.icon name="badge-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Género</label>
                         </div>
-                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']" wire:model="genero" />
+                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'MASCULINO', '0' => 'FEMENINO']" wire:model="genero" />
                     </div>
 
                     <div>
@@ -347,60 +352,59 @@
 
                     </div>
 
-                    <div>
+                    {{-- preselecion de roles_id --}}
+                    {{-- <div>
                         <div class="flex items-center">
                             <x-wire.icon name="user-group" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Selecione Rol</label>
                         </div>
-                        {{-- muestra roles --}}
+                        
                         <x-wire.select placeholder="Selecione un Rol" wire:model="roles_id">
                             @foreach ($rols as $rol)
                                 <x-wire.select.option :label="$rol->nombre" :value="$rol->id" />
                             @endforeach
                         </x-wire.select>
-                    </div>
+                    </div> --}}
 
                 </div>
-                {{-- <div class="mt-4"></div> <!-- Agregamos un espacio entre los dos cards --> --}}
-                <x-wire.card>
+                <div class="mt-2"></div> <!-- Agregamos un espacio entre los dos cards -->
 
-                    <x-wire.badge rounded flat sky class="ml-64 flex justify-center">
-                        <x-wire.icon name="finger-print" class="w-8 h-8" />
-                        <h1 class="text-3xl font-semibold text-gray-900 leading-tight">LOGIN</h1>
-                    </x-wire.badge>
+                <x-wire.badge rounded flat sky class="ml-64 flex justify-center">
+                    <x-wire.icon name="finger-print" class="w-8 h-8" />
+                    <h1 class="text-3xl font-semibold text-gray-900 leading-tight">LOGIN</h1>
+                </x-wire.badge>
 
-                    <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-3 gap-4">
 
-                        <div>
-                            <div class="flex items-center">
-                                <x-wire.icon name="user-circle" class="w-5 h-5 mb-1" solid />
-                                <label class="font-bold dark:text-white">Nombres de Login</label>
-                            </div>
-                            <x-wire.input placeholder="Nombre" wire:model="name" />
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="user-circle" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Nombres de Login</label>
                         </div>
-
-                        <div>
-                            <div class="flex items-center">
-                                <x-wire.icon name="mail" class="w-5 h-5 mb-1" solid />
-                                <label class="font-bold dark:text-white">Correo Electronico</label>
-                            </div>
-                            <x-wire.input placeholder="correo gmail" wire:model="email" />
-                        </div>
-
-                        <div>
-                            <div class="flex items-center">
-                                <x-wire.icon name="key" class="w-5 h-5 mb-1" solid />
-                                <label class="font-bold dark:text-white">Contraseña</label>
-                            </div>
-                            <x-wire.inputs.password placeholder="Escriba su contraseña" wire:model="password" />
-                        </div>
+                        <x-wire.input placeholder="Nombre" wire:model="name" />
                     </div>
-                </x-wire.card>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="mail" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Correo Electronico</label>
+                        </div>
+                        <x-wire.input placeholder="correo gmail" wire:model="email" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="key" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Contraseña</label>
+                        </div>
+                        <x-wire.inputs.password placeholder="Escriba su contraseña" wire:model="password" />
+                    </div>
+                </div>
 
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" icon="x" wire:click="resetForm" />
+                            <x-wire.button negative label="Cancelar" icon="x" wire:click="resetForm" />
                             <x-wire.button primary type="submit" icon="save" label="Guardar" />
                         </div>
                     </div>
@@ -492,7 +496,7 @@
                             <x-wire.icon name="badge-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Género</label>
                         </div>
-                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']"
+                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'MASCULINO', '0' => 'FEMENINO']"
                             wire:model="usuEdit.genero" />
                     </div>
 
@@ -533,13 +537,13 @@
 
                     {{-- muestra institucion --}}
 
-                    <div>
+                    {{-- preselecion de roles_id --}}
+                    {{-- <div>
                         <div class="flex items-center">
                             <x-wire.icon name="user-group" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Rol</label>
                         </div>
 
-                        {{-- muestra institucion --}}
                         <x-select class="w-full" wire:model="usuEdit.roles_id">
 
                             @foreach ($rols as $rol)
@@ -548,8 +552,8 @@
                                 </option>
                             @endforeach
                         </x-select>
-                        {{-- End muestra institucion --}}
-                    </div>
+                        
+                    </div> --}}
 
                     {{-- <div>
                             <x-label>
@@ -568,46 +572,43 @@
 
                 </div>
 
-                <div class="mt-4"></div> <!-- Agregamos un espacio entre los dos cards -->
+                <div class="mt-2"></div> <!-- Agregamos un espacio entre los dos cards -->
 
-                <x-wire.card>
+                <x-wire.badge rounded flat sky class="ml-64 flex justify-center">
+                    <x-wire.icon name="finger-print" class="w-8 h-8" />
+                    <h1 class="text-3xl font-semibold text-gray-900 leading-tight">LOGIN</h1>
+                </x-wire.badge>
 
-                    <x-wire.badge rounded flat sky class="ml-64 flex justify-center">
-                        <x-wire.icon name="finger-print" class="w-8 h-8" />
-                        <h1 class="text-3xl font-semibold text-gray-900 leading-tight">LOGIN</h1>
-                    </x-wire.badge>
-
-                    <div class="grid grid-cols-3 gap-4">
-                        <div>
-                            <div class="flex items-center">
-                                <x-wire.icon name="user-circle" class="w-5 h-5 mb-1" solid />
-                                <label class="font-bold dark:text-white">Nombres de Login</label>
-                            </div>
-                            <x-wire.input placeholder="Nombre" wire:model="usuEdit.name" />
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="user-circle" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Nombres de Login</label>
                         </div>
-
-                        <div>
-                            <div class="flex items-center">
-                                <x-wire.icon name="mail" class="w-5 h-5 mb-1" solid />
-                                <label class="font-bold dark:text-white">Correo Electronico</label>
-                            </div>
-                            <x-wire.input placeholder="correo gmail" wire:model="usuEdit.email" />
-                        </div>
-
-                        <div>
-                            <div class="flex items-center">
-                                <x-wire.icon name="key" class="w-5 h-5 mb-1" solid />
-                                <label class="font-bold dark:text-white">Contraseña</label>
-                            </div>
-                            <x-wire.inputs.password placeholder="Escriba su contraseña"
-                                wire:model="usuEdit.password" />
-                        </div>
+                        <x-wire.input placeholder="Nombre" wire:model="usuEdit.name" />
                     </div>
-                </x-wire.card>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="mail" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Correo Electronico</label>
+                        </div>
+                        <x-wire.input placeholder="correo gmail" wire:model="usuEdit.email" />
+                    </div>
+
+                    <div>
+                        <div class="flex items-center">
+                            <x-wire.icon name="key" class="w-5 h-5 mb-1" solid />
+                            <label class="font-bold dark:text-white">Contraseña</label>
+                        </div>
+                        <x-wire.inputs.password placeholder="Escriba su contraseña" wire:model="usuEdit.password" />
+                    </div>
+                </div>
+
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button flat label="Cancelar" icon="x"
+                            <x-wire.button negative label="Cancelar" icon="x"
                                 wire:click="$set('openEditar', false)" />
                             <x-wire.button primary type="submit" icon="save" label="Guardar" />
                         </div>

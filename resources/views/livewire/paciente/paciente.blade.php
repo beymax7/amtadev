@@ -1,52 +1,75 @@
 <div>
-    <div class="flex">
 
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-            <x-nav-link href="{{ route('usuario') }}" :active="request()->routeIs('usuario')" wire:navigate>
-                Administrador
-            </x-nav-link>
-        </div>
-
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-            <x-nav-link href="{{ route('responsable') }}" :active="request()->routeIs('responsable')" wire:navigate>
-                Responsable
-            </x-nav-link>
-        </div>
-
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-            <x-nav-link href="{{ route('prestador') }}" :active="request()->routeIs('prestador')" wire:navigate>
-                Prestador
-            </x-nav-link>
-        </div>
-
-        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-            <x-nav-link href="{{ route('paciente') }}" :active="request()->routeIs('paciente')" wire:navigate>
-                Paciente
-            </x-nav-link>
-        </div>
-
+    <div class="flex ml-6 mt-2">
+        <img src="{{ asset('img/patient.png') }}" alt="Imagen Administrador" class="w-9 h-9 mr-2">
+        <h2 class="text-2xl font-semibold text-gray-800">PACIENTE</h2>
     </div>
+    
+    <div class="ml-5 mb-2 flex-col space-y-2">
+        @if ($rol === 'ADMINISTRADOR' || $rol === 'RESPONSABLE')
+            @if ($rol === 'ADMINISTRADOR')
+                <x-nav-link href="{{ route('usuario') }}" :active="request()->routeIs('usuario')" wire:navigate>
+                    <x-wire.badge md teal label="Administrador" right-icon="user-circle" />
+                </x-nav-link>
+            @endif
+            <x-nav-link href="{{ route('responsable') }}" :active="request()->routeIs('responsable')" wire:navigate>
+
+                <x-wire.badge md cyan label="Responsable" right-icon="user" />
+            </x-nav-link>
+
+            <x-nav-link href="{{ route('prestador') }}" :active="request()->routeIs('prestador')" wire:navigate>
+
+                <x-wire.badge md blue label="Prestador" right-icon="users" />
+            </x-nav-link>
+
+            <x-nav-link href="{{ route('paciente') }}" :active="request()->routeIs('paciente')" wire:navigate>
+
+                <x-wire.badge md sky label="Paciente" right-icon="user-add" />
+            </x-nav-link>
+        @endif
+    </div>
+
     {{-- boton para crear  y busqueda --}}
     <div class="px-6 py-4 flex items-center">
-        <x-wire.input right-icon="search-circle" class="w-1/4 mr-2" placeholder="Buscar ej. 9534439"
-            wire:model.live="search" />
+        {{-- <x-wire.input icon="search-circle" class="w-1/4 mr-2" placeholder="Buscar ej. 9534439"
+            wire:model.live="search" /> --}}
+
+        <div class="relative flex items-center">
+            <x-wire.input icon="search-circle" class="w-1/4 mr-2" placeholder="Buscar ej. 9534439"
+                wire:model.live="search" />
+
+            <!-- Botón para limpiar el buscador -->
+            @if (strlen($search) > 0)
+                <button wire:click="$set('search', '')"
+                    class="absolute top-0 right-0 mt-2 mr-3 text-gray-400 focus:outline-none">
+                    <x-wire.icon name="x-circle" class="w-5 h-5 text-red-500" solid />
+                </button>
+            @endif
+        </div>
+
+
         {{-- <x-input class="w-1/4 mr-2" placeholder="Buscar" wire:model.live="search" /> --}}
 
         {{-- <x-wire.button class="ml-2 mr-2" outline green icon="document-download" label="Reporte Excel" />
         <x-wire.button class="ml-2 mr-2" outline green icon="document-report" label="Reporte PDF" /> --}}
-        
+
         <x-wire.button outline sky label="Sky" wire:click="$set('openCrear', true)" sky label="Nuevo Paciente"
             icon="user-add" class="ml-2" />
     </div>
-    @if ($rol==='ADMINISTRADOR')
-    <h1>admin</h1>
+
+    {{-- @if ($rol === 'ADMINISTRADOR')
+        <h1>admin</h1>
     @endif
 
-    @if ($rol==='MAYUSCULA')
-    <h1>MAYUSCULA</h1>
+    @if ($rol === 'PRESTADOR')
+        <h1>PRESTADOR</h1>
     @endif
 
-    {{-- <h1> {{ $user->rol }} </h1> --}}
+    @if ($rol === 'RESPONSABLE')
+        <h1>RESPONSABLE</h1>
+    @endif --}}
+
+    {{-- <h1> {{ $user->rol }} </h1>
     {{-- table --}}
     @if ($pacientes->count())
         <div class="overflow-x-auto">
@@ -152,6 +175,7 @@
 
                             <td>
                                 <div class="ml-6">
+
                                     <x-wire.dropdown align="right" wire:key="paciente-{{ $paciente->id }}"
                                         style="position: relative; z-index:50;">
                                         <x-slot name="trigger">
@@ -159,23 +183,27 @@
                                         </x-slot>
 
                                         <x-wire.dropdown.item icon="clipboard-check"
-                                            wire:click="OpenConsultaSet({{ $paciente->id }})" label="Consulta" />
+                                            wire:click="OpenConsultaSet({{ $paciente->id }})" label="Servicio Medicina" />
 
                                         <x-wire.dropdown.item icon="clipboard"
-                                            wire:click="OpenPrenatalSet({{ $paciente->id }})" label="Embarazo" />
+                                            wire:click="OpenPrenatalSet({{ $paciente->id }})" label="Servicio Parto " />
 
                                         <x-wire.dropdown.item icon="document-report"
                                             href="{{ route('pdf', ['id' => $paciente->id]) }}">Descargar
                                             Regitro</x-wire.dropdown.item>
 
-                                        <x-wire.dropdown.item icon="pencil-alt" wire:click="edit( {{ $paciente->id }})"
-                                            label="Editar Paciente" />
+                                        @if ($rol === 'ADMINISTRADOR' || $rol === 'RESPONSABLE')
+                                            <x-wire.dropdown.item icon="pencil-alt"
+                                                wire:click="edit( {{ $paciente->id }})" label="Editar Paciente" />
+                                            @if ($rol === 'ADMINISTRADOR')
+                                                <x-wire.dropdown.item icon="trash"
+                                                    wire:click="destroy({{ $paciente->id }})" label="Eliminar" />
 
-                                        <x-wire.dropdown.item icon="trash" wire:click="destroy({{ $paciente->id }})"
-                                            label="Eliminar" />
-
-                                        <x-wire.dropdown.item icon="refresh"
-                                            wire:click="reingresar({{ $paciente->id }})" label="Reingresar" />
+                                                <x-wire.dropdown.item icon="refresh"
+                                                    wire:click="reingresar({{ $paciente->id }})"
+                                                    label="Reingresar" />
+                                            @endif
+                                        @endif
                                     </x-wire.dropdown>
                                 </div>
                             </td>
@@ -229,7 +257,7 @@
     @else
         <div class="flex items-center justify-center h-full">
             <div class="px-6 py-4">
-                <x-wire.badge lg icon="x" negative label="No existe Paciente" iconSize="lg" textSize="lg" />
+                <x-wire.badge lg negative label="No existe Paciente" iconSize="lg" textSize="lg" />
             </div>
         </div>
 
@@ -292,8 +320,7 @@
                             <x-wire.icon name="identification" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Emision</label>
                         </div>
-                        <x-wire.select placeholder="selecione" :options="['LP', 'CB', 'SC', 'BN', 'PD', 'OR', 'PT', 'CH', 'TJ']"
-                            wire:model="emitido" />
+                        <x-wire.select placeholder="selecione" :options="['LP', 'CB', 'SC', 'BN', 'PD', 'OR', 'PT', 'CH', 'TJ']" wire:model="emitido" />
                     </div>
 
                     <div>
@@ -325,7 +352,7 @@
                             <x-wire.icon name="badge-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Género</label>
                         </div>
-                        <x-wire.select id="genero" placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']"
+                        <x-wire.select id="genero" placeholder="Masculino/Femenino" :options="['1' => 'MASCULINO', '0' => 'FEMENINO']"
                             wire:model="genero" />
                     </div>
 
@@ -352,7 +379,7 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button class="font-bold dark:text-white" flat label="Cancelar" icon="x"
+                            <x-wire.button class="font-bold dark:text-white" negative label="Cancelar" icon="x"
                                 wire:click="resetForm" />
                             <x-wire.button class="font-bold dark:text-white" primary type="submit" icon="save"
                                 label="Guardar" />
@@ -445,7 +472,7 @@
                             <x-wire.icon name="badge-check" class="w-5 h-5 mb-1" solid />
                             <label class="font-bold dark:text-white">Género</label>
                         </div>
-                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'Masculino', '0' => 'Femenino']"
+                        <x-wire.select placeholder="Masculino/Femenino" :options="['1' => 'MASCULINO', '0' => 'FEMENINO']"
                             wire:model="pacienteEdit.genero" />
                     </div>
 
@@ -470,7 +497,7 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button class="font-bold dark:text-white" flat label="Cancelar" icon="x"
+                            <x-wire.button class="font-bold dark:text-white" negative label="Cancelar" icon="x"
                                 wire:click="resetFormEditPaciente" />
                             <x-wire.button class="font-bold dark:text-white" primary type="submit" icon="save"
                                 label="Guardar" />
@@ -535,7 +562,7 @@
                                 </div>
                                 <div class="flex items-center">
                                     <div class="font-bold">Género: </div>
-                                    <div class="ml-2">{{ $paciente->genero == 1 ? 'Masculino' : 'Femenino' }}</div>
+                                    <div class="ml-2">{{ $paciente->genero == 1 ? 'MASCULINO' : 'FEMENINO' }}</div>
                                 </div>
                                 <div class="flex items-center">
                                     <div class="font-bold">Dirección: </div>
@@ -674,7 +701,7 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button class="font-bold dark:text-white" flat label="Cancelar" icon="x"
+                            <x-wire.button class="font-bold dark:text-white" negative label="Cancelar" icon="x"
                                 wire:click="resetFormPrenatal" />
                             <x-wire.button class="font-bold dark:text-white" primary type="submit" icon="save"
                                 label="Guardar" />
@@ -767,7 +794,7 @@
                         <x-wire.icon id="tra" name="question-mark-circle"
                             class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                     </div>
-                    <x-wire.textarea placeholder="Escriba el tratamiento" wire:model="tratamiento" required />
+                    <x-wire.textarea placeholder="Escriba el tratamiento" wire:model="tratamiento" />
                 </div>
 
                 <div class="grid grid-cols-3 gap-4 mt-2">
@@ -820,18 +847,19 @@
                                 placeholder="selecione Enfermedades" label="" :async-data="route('api.enfermedad.index')"
                                 option-label="nombre" option-value="id" style="height: 50px;" />
                         </div>
+
                     </div>
 
                     <div>
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="document-text" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Observaciónes</label>
+                            <label class="font-bold dark:text-white">Observaciones</label>
                             <x-wire.icon id="obs" name="question-mark-circle"
                                 class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
                         <x-wire.textarea icon="document-text"
                             placeholder="Escribir en caso que fuera a realizar alguna aclaración Ej. referencia u otro"
-                            wire:model="observaciones" />
+                            wire:model="observacion" required />
                     </div>
 
                 </div>
@@ -839,7 +867,7 @@
                 <x-slot name="footer">
                     <div class="flex justify-end gap-x-4">
                         <div>
-                            <x-wire.button class="font-bold dark:text-white" flat label="Cancelar" icon="x"
+                            <x-wire.button class="font-bold dark:text-white" negative label="Cancelar" icon="x"
                                 wire:click="resetFormConsulta" />
                             <x-wire.button class="font-bold dark:text-white" primary type="submit" icon="save"
                                 label="Guardar" />
@@ -852,8 +880,11 @@
     </form>
 
     {{-- toolptips --}}
-    <script src="https://unpkg.com/@popperjs/core@2"></script>
-    <script src="https://unpkg.com/tippy.js@6"></script>
+    {{-- <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <script src="https://unpkg.com/tippy.js@6"></script> --}}
+    <script src="{{ asset('core') }}"></script>
+    <script src="{{ asset('tippy') }}"></script>
+
     {{-- tooltips --}}
     <script>
         tippy('#ref', {

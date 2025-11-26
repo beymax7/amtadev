@@ -12,7 +12,7 @@ class Consulta extends Model
     protected $fillable = [
         'tratamiento',
         'ref_cont',
-        'observaciones',
+        'observacion',
         'fecha_consulta',
         'estado',
         'registro',

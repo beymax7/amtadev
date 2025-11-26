@@ -7,17 +7,22 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Laravel') }}</title>
+    {{-- flavicon --}}
+    <link rel="icon" href="{{ asset('img/logouno.png') }}" type="image/x-icon" />
 
     {{-- font aweson --}}
-    <script src="https://kit.fontawesome.com/985a15aa2f.js" crossorigin="anonymous"></script>
+    {{-- <script src="https://kit.fontawesome.com/985a15aa2f.js" crossorigin="anonymous"></script> --}}
     {{-- font aweson --}}
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    {{-- <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" /> --}}
 
     {{-- iconos --}}
-    <link rel="stylesheet" href="{{ asset('vendor/fontawesome-free/fontawesome-free/css/all.min.css') }}">
+    {{-- <link rel="stylesheet" href="{{ asset('vendor/fontawesome-free/fontawesome-free/css/all.min.css') }}"> --}}
+    {{-- icon del siderbar --}}
+    <link rel="icon" href="{{ asset('img/favicon.png') }}" type="image/png" />
+
     <!-- Scripts -->
     @wireUiScripts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -29,7 +34,7 @@
 <body class="font-sans antialiased" x-data="{
     sidebarOpen: false
 }">
-    
+
     {{-- dialogo  --}}
     <x-wire.dialog />
     {{-- <x-wire.notifications z-index="z-50" /> --}}
@@ -40,11 +45,14 @@
     {{-- <x-wire.notifications position="bottom-center" /> --}}
     {{-- <x-wire.notifications position="bottom-right" /> --}}
     {{-- dialogo  --}}
+    {{-- siderbar --}}
+    <div class="fixed inset-0 bg-gray-900 bg-opacity-50 z-20 sm:hidden" style="dispaly:none;" x-show="sidebarOpen"
+        x-on:click=sidebarOpen=false>
 
+    </div>
 
     @include('layouts.partials.admin.sidebar')
     @include('layouts.partials.admin.navigation')
-
     <div class="p-4 sm:ml-64">
         <div>
 
