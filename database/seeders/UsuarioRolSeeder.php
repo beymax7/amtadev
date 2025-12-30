@@ -15,26 +15,31 @@ class UsuarioRolSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create a base usuario (personal data record)
-        $usuario = Usuario::create([
-            'nombre' => 'Administrador',
-            'ap_paterno' => 'Sistema',
-            'ap_materno' => '',
-            'ci' => null,
-            'complemento' => null,
-            'emitido' => null,
-            'nacimiento' => null,
-            'celular' => null,
-            'genero' => null,
-            'procedencia' => null,
-            'profesion' => null,
-            'estado' => true,
-            'registro' => now(),
-        ]);
+        // Ensure base usuario (personal data record) exists
+        $usuario = Usuario::firstOrCreate(
+            ['nombre' => 'Administrador', 'ap_paterno' => 'Sistema'],
+            [
+                'ap_materno' => '',
+                'ci' => null,
+                'complemento' => null,
+                'emitido' => null,
+                'nacimiento' => null,
+                'celular' => null,
+                'genero' => null,
+                'procedencia' => null,
+                'profesion' => null,
+                'estado' => true,
+                'registro' => now(),
+            ]
+        );
 
-        // Ensure ADMINISTRADOR role exists
+        // Admin credentials configurable via .env (defaults provided)
+        $adminUsuario = env('INITIAL_ADMIN_USER', 'admin');
+        $adminPass = env('INITIAL_ADMIN_PASSWORD', 'admin');
+        $adminCargo = env('INITIAL_ADMIN_CARGO', 'ADMINISTRADOR');
+
+        // Ensure ADMINISTRADOR role exists (RolesSeeder should run first, but safeguard here)
         $role = Roles::firstWhere('nombre', 'ADMINISTRADOR');
-
         if (! $role) {
             $role = Roles::create([
                 'nombre' => 'ADMINISTRADOR',
@@ -44,12 +49,12 @@ class UsuarioRolSeeder extends Seeder
             ]);
         }
 
-        // Create the authenticatable record used by the app
+        // Create or update the authenticatable record used by the app (idempotent)
         Usuario_Rol::updateOrCreate(
-            ['usuario' => 'admin'],
+            ['usuario' => $adminUsuario],
             [
-                'password' => Hash::make('admin'),
-                'cargo' => 'ADMINISTRADOR',
+                'password' => Hash::make($adminPass),
+                'cargo' => $adminCargo,
                 'registro' => now(),
                 'estado' => true,
                 'usuarios_id' => $usuario->id,

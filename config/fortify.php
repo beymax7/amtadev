@@ -77,6 +77,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Redirects
+    |--------------------------------------------------------------------------
+    |
+    | Aquí puede configurar rutas de redirección para acciones de Fortify.
+    | Por ejemplo, cambiar la ruta de redirección después del logout.
+    |
+    */
+    'redirects' => [
+        'logout' => '/login',
+    ],
+    /*
+    |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain
     |--------------------------------------------------------------------------
     |

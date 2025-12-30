@@ -64,3 +64,19 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Initial admin and roles
+
+This project seeds default roles and an initial administrator account when running the database seeders. You can customize the initial admin credentials in your `.env` file:
+
+```
+INITIAL_ADMIN_USER=admin
+INITIAL_ADMIN_PASSWORD=admin
+INITIAL_ADMIN_CARGO=ADMINISTRADOR
+```
+
+Then run:
+
+```
+php artisan migrate --seed
+```

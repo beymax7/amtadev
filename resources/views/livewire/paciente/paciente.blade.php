@@ -646,7 +646,7 @@
                     <div>
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="check-circle" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Referncia y Retorno</label>
+                            <label class="font-bold dark:text-white">Referencia y Retorno</label>
                             <x-wire.icon id="ref" name="question-mark-circle"
                                 class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>
@@ -801,7 +801,7 @@
                     <div>
                         <div class="flex items-center mt-4">
                             <x-wire.icon name="check-circle" class="w-5 h-5 mb-1" solid />
-                            <label class="font-bold dark:text-white">Referncia y Retorno</label>
+                            <label class="font-bold dark:text-white">Referencia y Retorno</label>
                             <x-wire.icon id="ref" name="question-mark-circle"
                                 class="w-5 h-5 mb-1 ml-1 text-blue-500" />
                         </div>

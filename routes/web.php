@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    // Si el usuario está autenticado, ir al dashboard; si no, al login
+    return auth()->check() ? redirect('/dashboard') : redirect('/login');
 });
 
 Route::middleware([

@@ -69,6 +69,14 @@ Una vez ejecutado el seeder, podrás ingresar con:
 - **Contraseña:** `admin`
 - **URL de login:** `http://amta.test/login` o `http://localhost/amtadev/login`
 
+> Nota: las credenciales iniciales pueden modificarse desde el archivo `.env` antes de ejecutar los seeders. Las variables disponibles son:
+>
+> - `INITIAL_ADMIN_USER` (por defecto `admin`)
+> - `INITIAL_ADMIN_PASSWORD` (por defecto `admin`) — cambia esto en producción
+> - `INITIAL_ADMIN_CARGO` (por defecto `ADMINISTRADOR`)
+
+Si quieres que el primer administrador se cree automáticamente al desplegar, asegúrate de que estas variables estén definidas en el `.env`, luego ejecuta `php artisan migrate --seed`.
+
 ### Roles disponibles en el sistema:
 1. **ADMINISTRADOR** - Acceso total
 2. **RESPONSABLE** - Funciones de gestión y supervisión

@@ -9,7 +9,7 @@
                         <h2 class="text-2xl font-bold text-gray-800">GENERAR REPORTE</h2><br>
                     </div>
                     <div class="flex justify-center items-center">
-                        <h2 class="text-2xl font-bold text-gray-800">SERVICIO DE MEDICIANA</h2>
+                        <h2 class="text-2xl font-bold text-gray-800">SERVICIO DE MEDICINA</h2>
                     </div>
                     <div class="flex justify-center items-center">
                         <x-nav-link href="{{ route('reporte.export') }}" :active="request()->routeIs('reporte.export')" wire:navigate>
@@ -18,7 +18,7 @@
                         
                         <x-nav-link href="{{ route('reporte.import') }}" :active="request()->routeIs('reporte.import')" wire:navigate>
                             
-                            <x-wire.badge md cyan label="Servicio de Mediciana" right-icon="document-text" />
+                            <x-wire.badge md cyan label="Servicio de Medicina" right-icon="document-text" />
                         </x-nav-link>
                     </div>
 

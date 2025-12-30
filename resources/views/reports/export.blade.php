@@ -19,7 +19,7 @@
                         
                         <x-nav-link href="{{ route('reporte.import') }}" :active="request()->routeIs('reporte.import')" wire:navigate>
                             
-                            <x-wire.badge md cyan label="Servicio de Mediciana" right-icon="document-text" />
+                            <x-wire.badge md cyan label="Servicio de Medicina" right-icon="document-text" />
                         </x-nav-link>
                     </div>
                 </div>
