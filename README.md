@@ -75,56 +75,57 @@ INITIAL_ADMIN_PASSWORD=admin
 INITIAL_ADMIN_CARGO=ADMINISTRADOR
 ```
 
-Then run:
+Luego ejecuta:
 
 ```
 php artisan migrate --seed
+```
 
-## Deployment Instructions
+## Instrucciones de despliegue
 
-Follow these steps to deploy the project to a server. Include these in the `README` so the person who receives the repository can configure and launch the site.
+Sigue estos pasos para desplegar el proyecto en un servidor. Incluye estas instrucciones en el `README` para que la persona que reciba el repositorio pueda configurarlo y ponerlo en funcionamiento.
 
-### Requirements
-- PHP 8.x, Composer, MySQL (or MariaDB), Node.js + npm/yarn
-- Access to the server (SSH) and permission to create databases and manage files
+### Requisitos
+- PHP 8.x, Composer, MySQL (o MariaDB), Node.js + npm/yarn
+- Acceso al servidor (SSH) y permisos para crear bases de datos y gestionar archivos
 
-### Steps to deploy
-1. Clone or download the repository:
+### Pasos para desplegar
+1. Clona o descarga el repositorio:
 ```bash
 git clone https://github.com/yourusername/your-repo.git
 cd your-repo
 ```
-2. Copy the environment example and configure `.env`:
+2. Copia el ejemplo de variables de entorno y configura `.env`:
 ```bash
 cp .env.example .env        # Windows: copy .env.example .env
 ```
-Edit `.env` and set DB credentials and initial admin credentials (change before production):
+Edita `.env` y configura las credenciales de la base de datos y las credenciales iniciales del admin (cambia antes de poner en producción):
 ```
 INITIAL_ADMIN_USER=admin
 INITIAL_ADMIN_PASSWORD=admin
 INITIAL_ADMIN_CARGO=ADMINISTRADOR
 ```
 
-3. Install dependencies and prepare the application:
+3. Instala dependencias y prepara la aplicación:
 ```bash
 composer install --no-dev --optimize-autoloader
 php artisan key:generate
-# Create the database if it doesn't exist
-# CREATE DATABASE app_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-php artisan migrate --seed --force    # Use --force in production
+# Crea la base de datos si no existe:
+# CREATE DATABASE nombre_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+php artisan migrate --seed --force    # Usa --force en producción
 npm install
 npm run build
 ```
 
-4. Set proper permissions (Linux systems):
+4. Establece permisos adecuados (sistemas Linux):
 ```bash
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
 ```
 
-5. Verify and secure:
-- Log in with the initial admin credentials and change the password immediately.
-- Ensure `.env` is not committed and HTTPS is configured on the server.
+5. Verificar y asegurar:
+- Inicia sesión con las credenciales iniciales y cambia la contraseña inmediatamente.
+- Asegúrate de que `.env` no esté en el repositorio y que HTTPS esté configurado en el servidor.
 
-If you need, I can also add a short `DEPLOY.md` file with these steps separated for clarity.
+Si quieres, también puedo añadir un archivo `DEPLOY.md` con estas instrucciones en un formato separado para mayor claridad.
 ```
